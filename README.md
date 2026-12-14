@@ -68,7 +68,7 @@ npm run dev
 ## Feuille de route
 
 - [x] Étape 1 — Initialisation, structure React + Express, CI
-- [ ] Étape 2 — Design system, layout, pages
+- [x] Étape 2 — Design system, layout, pages
 - [ ] Étape 3 — Base de données et authentification
 - [ ] Étape 4 — Upload, feed et lecteur
 - [ ] Étape 5 — Likes, téléchargements, abonnements
