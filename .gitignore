@@ -1,0 +1,25 @@
+# Dépendances
+node_modules/
+
+# Builds
+dist/
+dist-ssr/
+build/
+
+# Environnement
+.env
+.env.*
+!.env.example
+
+# Base de données et uploads locaux
+server/prisma/*.db
+server/prisma/*.db-journal
+uploads/
+
+# Logs et divers
+*.log
+npm-debug.log*
+.DS_Store
+coverage/
+.vite/
+*.tsbuildinfo

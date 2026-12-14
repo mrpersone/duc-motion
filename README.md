@@ -1,0 +1,79 @@
+# Duc Motion
+
+> Le mini YouTube de l'animation — publiez vos courtes animations, faites-vous liker,
+> télécharger et rassembler une communauté.
+
+Duc Motion est une plateforme web où les créateurs publient de courtes animations
+(MP4, WebM, GIF, WebP), et où les visiteurs peuvent les regarder, les liker, les
+télécharger et s'abonner aux créateurs.
+
+## Fonctionnalités (v1)
+
+- Comptes : inscription, connexion, profil public `/u/[pseudo]`, paramètres
+- Publication : upload 50 Mo / 60 s, miniature, titre, description, catégorie, tags, option de téléchargement
+- Consultation : feed, page animation, lecteur, recherche, filtres
+- Interactions : likes, téléchargements, abonnements, compteurs, vues
+- Administration : suppression de contenus
+
+## Stack
+
+| Côté | Technologies |
+| --- | --- |
+| Client | React 19, Vite, TypeScript, Tailwind CSS 4, React Router |
+| API | Node.js, Express, TypeScript, Zod |
+| Données | SQLite via Prisma |
+| Auth | Sessions en base, cookies `HttpOnly`, `bcryptjs` |
+| Fichiers | Upload local (`uploads/`), streaming avec support `Range` |
+| CI | GitHub Actions (build API + client) |
+
+## Structure
+
+```
+duc-motion/
+├─ client/                 # Application React (Vite)
+├─ server/                 # API Express + Prisma
+├─ docs/                   # Cahier des charges et documentation
+├─ .github/workflows/      # Intégration continue
+└─ package.json            # Workspaces npm et scripts racine
+```
+
+## Démarrage
+
+Prérequis : Node.js 22+ et npm 10+.
+
+```bash
+# 1. Installer les dépendances
+npm install
+
+# 2. Configurer l'API
+cp server/.env.example server/.env
+
+# 3. Lancer client + API en développement
+npm run dev
+```
+
+- Client : http://localhost:5173
+- API : http://localhost:4000 (`GET /api/health`)
+
+## Scripts
+
+| Commande | Description |
+| --- | --- |
+| `npm run dev` | Lance l'API et le client en parallèle |
+| `npm run dev:client` | Lance uniquement le client Vite |
+| `npm run dev:server` | Lance uniquement l'API Express |
+| `npm run build` | Construit l'API puis le client |
+| `npm start` | Démarre l'API compilée |
+
+## Feuille de route
+
+- [x] Étape 1 — Initialisation, structure React + Express, CI
+- [ ] Étape 2 — Design system, layout, pages
+- [ ] Étape 3 — Base de données et authentification
+- [ ] Étape 4 — Upload, feed et lecteur
+- [ ] Étape 5 — Likes, téléchargements, abonnements
+- [ ] Étape 6 — Recherche, profils, dashboard créateur
+- [ ] Étape 7 — Polish, tests, déploiement
+
+Le détail du périmètre est disponible dans
+[docs/CAHIER_DES_CHARGES.md](docs/CAHIER_DES_CHARGES.md).

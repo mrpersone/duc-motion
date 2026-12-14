@@ -1,0 +1,85 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink-950: #07060b;
+  --color-ink-900: #0c0a14;
+  --color-ink-850: #100e1a;
+  --color-ink-800: #161320;
+  --color-ink-700: #201c2e;
+  --color-ink-600: #2c2740;
+  --color-mist-400: #8d88a3;
+  --color-mist-300: #b6b1c7;
+  --color-acid-400: #c8ff4d;
+  --color-acid-500: #b4f000;
+  --color-grape-500: #8b5cf6;
+  --color-grape-400: #a78bfa;
+  --color-punch-400: #f472b6;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-ink-950 text-mist-300 font-sans antialiased;
+    background-image:
+      radial-gradient(60rem 40rem at 85% -10%, rgb(139 92 246 / 0.16), transparent 60%),
+      radial-gradient(50rem 35rem at 0% 0%, rgb(200 255 77 / 0.07), transparent 55%);
+    background-repeat: no-repeat;
+  }
+
+  ::selection {
+    @apply bg-acid-400 text-ink-950;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-acid-400;
+  }
+}
+
+@utility text-gradient {
+  background-image: linear-gradient(100deg, #f5f3ff 10%, #a78bfa 45%, #c8ff4d 95%);
+  background-clip: text;
+  color: transparent;
+}
+
+@utility glass {
+  background: rgb(22 19 32 / 0.72);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgb(255 255 255 / 0.08);
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(1deg);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(200 255 77 / 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 16px rgb(200 255 77 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(200 255 77 / 0);
+  }
+}
+
+@utility animate-float {
+  animation: float-slow 7s ease-in-out infinite;
+}
+
+@utility animate-ring {
+  animation: pulse-ring 2.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
