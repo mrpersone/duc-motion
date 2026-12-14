@@ -1,6 +1,12 @@
 import { ForbiddenError, NotFoundError } from "../domain/errors.js";
-import { toPublicUser, type PublicUser } from "../domain/models.js";
-import type { PasswordHasher, SessionRepository, TokenGenerator, UserRepository } from "./ports.js";
+import { toPublicUser, type PublicProfile, type PublicUser } from "../domain/models.js";
+import type {
+  PasswordHasher,
+  SessionRepository,
+  TokenGenerator,
+  UserProfileReader,
+  UserRepository,
+} from "./ports.js";
 
 export interface UpdateProfileInput {
   displayName: string;
@@ -9,6 +15,7 @@ export interface UpdateProfileInput {
 
 interface UserServiceDeps {
   users: UserRepository;
+  profiles: UserProfileReader;
   sessions: SessionRepository;
   passwordHasher: PasswordHasher;
   tokens: TokenGenerator;
@@ -16,6 +23,12 @@ interface UserServiceDeps {
 
 export class UserService {
   constructor(private readonly deps: UserServiceDeps) {}
+
+  async getPublicProfile(username: string): Promise<PublicProfile> {
+    const profile = await this.deps.profiles.findPublicProfile(username.trim().toLowerCase());
+    if (!profile) throw new NotFoundError("Ce créateur n'existe pas.");
+    return profile;
+  }
 
   async updateProfile(userId: string, input: UpdateProfileInput): Promise<PublicUser> {
     await this.requireUser(userId);

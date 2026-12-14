@@ -4,6 +4,9 @@ import { Play, Spark, Heart, Download, Film, ArrowRight } from '../components/ic
 import { buttonStyles } from '../lib/buttonStyles'
 import { EmptyState } from '../components/ui/EmptyState'
 import { usePageTitle } from '../lib/usePageTitle'
+import { useAuth } from '../context/auth-context'
+import { useAnimations } from '../hooks/useAnimations'
+import { AnimationGrid, AnimationGridSkeleton } from '../components/animation/AnimationGrid'
 
 type PreviewProps = {
   title: string
@@ -57,6 +60,8 @@ const features = [
 
 export default function Home() {
   usePageTitle()
+  const { user } = useAuth()
+  const { animations, loading, error } = useAnimations({ limit: 6 })
 
   return (
     <>
@@ -143,17 +148,27 @@ export default function Home() {
             </Link>
           }
         />
-        <EmptyState
-          icon={<Film />}
-          title="Aucune animation pour l’instant"
-          description="Soyez le premier à faire vibrer Duc Motion : publiez votre création et lancez la communauté."
-          action={
-            <Link to="/register" className={buttonStyles('primary', 'md')}>
-              Publier ma première animation
-              <ArrowRight />
-            </Link>
-          }
-        />
+
+        {loading ? (
+          <AnimationGridSkeleton count={3} />
+        ) : animations.length > 0 ? (
+          <AnimationGrid animations={animations} />
+        ) : (
+          <EmptyState
+            icon={<Film />}
+            title={error ? 'Le fil est momentanément indisponible' : 'Aucune animation pour l’instant'}
+            description={
+              error ??
+              'Soyez le premier à faire vibrer Duc Motion : publiez votre création et lancez la communauté.'
+            }
+            action={
+              <Link to={user ? '/upload' : '/register'} className={buttonStyles('primary', 'md')}>
+                Publier ma première animation
+                <ArrowRight />
+              </Link>
+            }
+          />
+        )}
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-14">

@@ -32,6 +32,7 @@ télécharger et s'abonner aux créateurs.
 duc-motion/
 ├─ client/                 # Application React (Vite)
 ├─ server/                 # API Express + Prisma
+├─ uploads/                # Animations et miniatures envoyées (ignoré par Git)
 ├─ docs/                   # Cahier des charges et documentation
 ├─ .github/workflows/      # Intégration continue
 └─ package.json            # Workspaces npm et scripts racine
@@ -90,8 +91,8 @@ Le détail et la correspondance avec les principes SOLID sont dans
 - [x] Étape 1 — Initialisation, structure React + Express, CI
 - [x] Étape 2 — Design system, layout, pages
 - [x] Étape 3 — Base de données et authentification
-- [ ] Étape 4 — Upload, feed et lecteur
-- [ ] Étape 5 — Likes, téléchargements, abonnements
+- [x] Étape 4 — Upload, feed et lecteur
+- [ ] Étape 5 — Likes et abonnements
 - [ ] Étape 6 — Recherche, profils, dashboard créateur
 - [ ] Étape 7 — Polish, tests, déploiement
 

@@ -8,6 +8,66 @@ export interface User {
   createdAt: string
 }
 
+export interface PublicProfile extends User {
+  animationsCount: number
+  followersCount: number
+  followingCount: number
+}
+
+export interface AnimationAuthor {
+  id: string
+  username: string
+  displayName: string
+  avatarUrl: string | null
+}
+
+export interface Animation {
+  id: string
+  title: string
+  description: string
+  category: string
+  tags: string[]
+  fileName: string
+  mimeType: string
+  sizeBytes: number
+  durationSec: number | null
+  thumbnailUrl: string | null
+  views: number
+  downloadsEnabled: boolean
+  createdAt: string
+  updatedAt: string
+  fileUrl: string
+  author: AnimationAuthor
+  likesCount: number
+  downloadsCount: number
+}
+
+export interface AnimationPage {
+  items: Animation[]
+  total: number
+  limit: number
+  offset: number
+}
+
+export interface AnimationQuery {
+  category?: string
+  q?: string
+  author?: string
+  limit?: number
+  offset?: number
+}
+
+export interface CreateAnimationInput {
+  title: string
+  description: string
+  category: string
+  tags: string
+  durationSec: number | null
+  downloadsEnabled: boolean
+  file: File
+  thumbnail?: File | null
+}
+
 export interface LoginInput {
   email: string
   password: string

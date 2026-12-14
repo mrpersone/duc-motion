@@ -9,18 +9,19 @@ sont appliqués. Il sert de guide pour ajouter une fonctionnalité sans casser l
 duc-motion/
 ├─ client/                 # SPA React (Vite)
 │  └─ src/
-│     ├─ components/       # UI réutilisable (design system, layout)
+│     ├─ components/       # UI réutilisable (design system, layout, lecteur)
 │     ├─ context/          # État global d'authentification
-│     ├─ lib/              # Transport HTTP, helpers, styles
+│     ├─ hooks/            # Chargement des flux d'animations
+│     ├─ lib/              # Transport HTTP, helpers, styles, médias
 │     ├─ pages/            # Pages associées aux routes
 │     ├─ services/         # Appels API par domaine
 │     └─ types.ts          # Types partagés côté client
 └─ server/                 # API Express + Prisma
    ├─ prisma/schema.prisma # Modèle de données
    └─ src/
-      ├─ domain/           # Entités, erreurs métier (aucune dépendance externe)
+      ├─ domain/           # Entités, erreurs, règles média (aucune dépendance externe)
       ├─ application/      # Ports (interfaces) + services métier
-      ├─ infrastructure/   # Implémentations concrètes (Prisma, bcrypt, crypto)
+      ├─ infrastructure/   # Implémentations concrètes (Prisma, bcrypt, stockage)
       ├─ http/             # Contrôleurs, routes, middlewares, validation
       ├─ config/           # Configuration d'environnement
       ├─ composition-root.ts # Assemblage des dépendances
@@ -38,35 +39,43 @@ Le sens inverse est interdit.
 
 Le cœur métier, sans Express, sans Prisma :
 
-- `models.ts` : entités `User`, `PublicUser`, `SessionRecord` et mapping de sortie.
+- `models.ts` : entités `User`, `PublicUser`, `Animation`, `PublicAnimation` et mappings de sortie.
 - `errors.ts` : hiérarchie d'erreurs (`AppError`, `ConflictError`, `UnauthorizedError`,
   `ValidationError`, `ForbiddenError`, `NotFoundError`).
+- `media.ts` : formats acceptés, tailles maximales, catégories et normalisation
+  des tags.
 
 ### 2. Application (`server/src/application`)
 
 Les cas d'usage, indépendants de la technique :
 
-- `ports.ts` : interfaces `UserRepository`, `SessionRepository`, `PasswordHasher`,
-  `TokenGenerator`.
+- `ports.ts` : interfaces `UserRepository`, `SessionRepository`, `AnimationRepository`,
+  `FileStorage`, `PasswordHasher`, `TokenGenerator`, `UserProfileReader`.
 - `auth-service.ts` : inscription, connexion, déconnexion, résolution de session.
-- `user-service.ts` : mise à jour du profil, changement de mot de passe.
+- `user-service.ts` : profil public, mise à jour du profil, changement de mot de passe.
+- `animation-service.ts` : publication, liste filtrable, détail avec comptage de vue,
+  suppression et téléchargement contrôlé.
 
 ### 3. Infrastructure (`server/src/infrastructure`)
 
 Les implémentations concrètes des ports :
 
-- `PrismaUserRepository`, `PrismaSessionRepository` : accès aux données.
+- `PrismaUserRepository`, `PrismaSessionRepository`, `PrismaAnimationRepository` :
+  accès aux données.
 - `BcryptPasswordHasher` : hachage des mots de passe.
 - `CryptoTokenGenerator` : génération et hachage des jetons de session.
+- `LocalFileStorage` : écriture des fichiers dans `uploads/année/mois`, suppression
+  et résolution sécurisée des chemins.
 
 ### 4. HTTP (`server/src/http`)
 
 L'adaptation HTTP :
 
 - `validation/` : schémas Zod et parsing.
-- `middleware/` : session, authentification, origine, rate-limit, erreurs.
+- `middleware/` : session, authentification, origine, rate-limit, upload multipart, erreurs.
 - `controllers/` : traduction requête → service → réponse.
 - `routes/` : association des routes aux contrôleurs.
+- `app.ts` : sécurité HTTP, fichiers statiques (`/uploads`), montage des routeurs.
 
 ### 5. Composition root (`server/src/composition-root.ts`)
 
@@ -97,12 +106,18 @@ Pour ajouter « liker une animation » :
 
 ## Client : organisation
 
-- **`lib/api.ts`** : unique point de transport HTTP. Les erreurs sont normalisées
+- **`lib/api.ts`** : unique point de transport HTTP JSON. Les erreurs sont normalisées
   en `ApiError` (statut, code, champs).
-- **`services/`** : une fonction par cas d'usage API (`authService`, `userService`).
+- **`lib/media.ts`** : validation des formats/tailles, extraction de la durée et
+  capture de miniature côté navigateur.
+- **`services/`** : une fonction par cas d'usage API (`authService`, `userService`,
+  `animationService`). L'upload passe par `XMLHttpRequest` pour exposer la progression.
 - **`context/`** : `AuthProvider` orchestre l'état de session ; `auth-context.ts`
   expose le contexte et le hook `useAuth`.
-- **`components/`** : composants présentationnels réutilisables.
+- **`hooks/useAnimations.ts`** : chargement, rafraîchissement et pagination d'un flux
+  filtré, avec annulation des requêtes obsolètes.
+- **`components/`** : composants présentationnels réutilisables (`AnimationCard`,
+  `AnimationGrid`, `AnimationPlayer`).
 - **`pages/`** : composition des composants et appels aux services.
 
 Cette séparation permet de modifier le transport (par exemple ajouter un refresh

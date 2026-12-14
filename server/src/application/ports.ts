@@ -1,4 +1,10 @@
-import type { SessionRecord, User } from "../domain/models.js";
+import type {
+  Animation,
+  AnimationWithStats,
+  PublicProfile,
+  SessionRecord,
+  User,
+} from "../domain/models.js";
 
 export interface CreateUserData {
   email: string;
@@ -43,4 +49,56 @@ export interface PasswordHasher {
 export interface TokenGenerator {
   generate(): string;
   hash(token: string): string;
+}
+
+export interface StoredFile {
+  path: string;
+  url: string;
+}
+
+export interface FileStorage {
+  save(buffer: Buffer, extension: string): Promise<StoredFile>;
+  remove(filePath: string): Promise<void>;
+  absolutePath(filePath: string): string;
+}
+
+export interface CreateAnimationData {
+  title: string;
+  description: string;
+  category: string;
+  tags: string[];
+  filePath: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  durationSec: number | null;
+  thumbnailUrl: string | null;
+  downloadsEnabled: boolean;
+  authorId: string;
+}
+
+export interface ListAnimationsQuery {
+  category?: string;
+  search?: string;
+  authorId?: string;
+  limit: number;
+  offset: number;
+}
+
+export interface AnimationPage {
+  items: AnimationWithStats[];
+  total: number;
+}
+
+export interface AnimationRepository {
+  create(data: CreateAnimationData): Promise<AnimationWithStats>;
+  findById(id: string): Promise<AnimationWithStats | null>;
+  list(query: ListAnimationsQuery): Promise<AnimationPage>;
+  incrementViews(id: string): Promise<number>;
+  recordDownload(animationId: string, userId: string | null): Promise<void>;
+  delete(id: string): Promise<void>;
+}
+
+export interface UserProfileReader {
+  findPublicProfile(username: string): Promise<PublicProfile | null>;
 }

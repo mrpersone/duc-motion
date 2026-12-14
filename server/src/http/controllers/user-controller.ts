@@ -1,10 +1,20 @@
 import type { NextFunction, Request, Response } from "express";
 import type { UserService } from "../../application/user-service.js";
+import { routeParam } from "../params.js";
 import { changePasswordSchema, updateProfileSchema } from "../validation/auth-schemas.js";
 import { parseBody } from "../validation/parse-body.js";
 
 export class UserController {
   constructor(private readonly users: UserService) {}
+
+  show = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const profile = await this.users.getPublicProfile(routeParam(req, "username"));
+      res.json({ profile });
+    } catch (error) {
+      next(error);
+    }
+  };
 
   updateMe = async (req: Request, res: Response, next: NextFunction) => {
     try {

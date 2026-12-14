@@ -35,35 +35,106 @@ Cookie : `dm_session`, `HttpOnly`, `SameSite=Lax`, durée 7 jours.
 
 ## Utilisateurs
 
-Routes protégées (session requise).
+| Méthode | Route | Auth | Corps | Réponse |
+| --- | --- | --- | --- | --- |
+| `GET` | `/users/:username` | non | — | `200 { profile }` |
+| `PATCH` | `/users/me` | oui | `{ displayName, bio }` | `200 { user }` |
+| `POST` | `/users/me/password` | oui | `{ currentPassword, newPassword }` | `204` |
 
-| Méthode | Route | Corps | Réponse |
-| --- | --- | --- | --- |
-| `PATCH` | `/users/me` | `{ displayName, bio }` | `200 { user }` |
-| `POST` | `/users/me/password` | `{ currentPassword, newPassword }` | `204` |
+Le profil public contient en plus les compteurs `animationsCount`, `followersCount`
+et `followingCount`. Le changement de mot de passe invalide toutes les autres
+sessions de l'utilisateur.
 
-Le changement de mot de passe invalide toutes les autres sessions de l'utilisateur.
+## Animations
 
-## Objet `User`
+| Méthode | Route | Auth | Corps | Réponse |
+| --- | --- | --- | --- | --- |
+| `GET` | `/animations` | non | — | `200 { items, total, limit, offset }` |
+| `GET` | `/animations/:id` | non | — | `200 { animation }` |
+| `GET` | `/animations/:id/download` | non | — | fichier (`403` si désactivé) |
+| `POST` | `/animations` | oui | `multipart/form-data` | `201 { animation }` |
+| `DELETE` | `/animations/:id` | oui | — | `204` |
+
+Paramètres de liste :
+
+- `category` : `Animation`, `3D`, `Motion design`, `Court-métrage` ou `Autre`.
+- `q` : recherche sur le titre, la description, les tags et le créateur.
+- `author` : pseudo du créateur.
+- `limit` (1–48, défaut 12) et `offset` (défaut 0).
+
+Chaque appel à `GET /animations/:id` incrémente le compteur de vues. Ajoutez
+`?view=0` pour consulter une animation sans compter une vue.
+
+### Publication
+
+`POST /animations` accepte un formulaire `multipart/form-data` :
+
+| Champ | Requis | Règles |
+| --- | --- | --- |
+| `file` | oui | MP4, WebM, GIF ou WebP animé, 50 Mo maximum |
+| `title` | oui | 3 à 80 caractères |
+| `description` | non | 500 caractères maximum |
+| `category` | oui | une des catégories ci-dessus |
+| `tags` | non | séparés par des virgules, 8 tags de 24 caractères maximum |
+| `durationSec` | non | entre 0 et 60 secondes (calculée côté client) |
+| `downloadsEnabled` | non | `true` par défaut ; `false` interdit le téléchargement |
+| `thumbnail` | non | JPEG, PNG ou WebP, 5 Mo maximum |
+
+Le serveur revalide le type MIME, la taille et la durée : un fichier de plus de
+60 secondes ou de plus de 50 Mo est refusé (`400`). Le nom du fichier stocké est
+aléatoire ; seul le nom d'origine est conservé pour le téléchargement.
+
+### Téléchargement
+
+`GET /animations/:id/download` renvoie le fichier original avec
+`Content-Disposition: attachment`. Si le créateur a désactivé le téléchargement,
+la route répond **`403`** même si l'interface masque le bouton. Chaque
+téléchargement réussi est enregistré et alimente `downloadsCount`.
+
+### Objet `animation`
 
 ```json
 {
   "id": "cm...",
-  "username": "studio.duck",
-  "displayName": "Studio Duck",
-  "bio": "Animation 2D et motion design.",
-  "avatarUrl": null,
-  "role": "user",
-  "createdAt": "2026-12-14T09:00:00.000Z"
+  "title": "Neon Loop",
+  "description": "Une boucle lumineuse.",
+  "category": "Motion design",
+  "tags": ["loop", "neon"],
+  "fileName": "neon-loop.mp4",
+  "mimeType": "video/mp4",
+  "sizeBytes": 4823000,
+  "durationSec": 12.4,
+  "thumbnailUrl": "/uploads/2026/12/uuid.jpg",
+  "views": 42,
+  "downloadsEnabled": true,
+  "createdAt": "2026-12-14T09:00:00.000Z",
+  "updatedAt": "2026-12-14T09:00:00.000Z",
+  "fileUrl": "/uploads/2026/12/uuid.mp4",
+  "author": {
+    "id": "cm...",
+    "username": "studio.duck",
+    "displayName": "Studio Duck",
+    "avatarUrl": null
+  },
+  "likesCount": 7,
+  "downloadsCount": 3
 }
 ```
 
-L'email n'est jamais exposé publiquement.
+## Fichiers
+
+Les fichiers sont servis sur `/uploads/<année>/<mois>/<uuid>.<ext>` avec
+`Cache-Control: immutable`. Le serveur Express prend en charge les requêtes
+`Range` pour la lecture vidéo. Les noms de fichiers sont aléatoires et le
+répertoire ne liste pas son contenu.
 
 ## Sécurité
 
 - Toutes les mutations (`POST`, `PATCH`, `DELETE`) exigent un en-tête `Origin`
   correspondant à `CLIENT_ORIGIN`.
 - L'inscription et la connexion sont limitées à 20 tentatives par 15 minutes et par IP.
+- La publication est limitée à 30 envois par heure et par IP.
 - Les entrées sont validées côté serveur avec Zod ; les messages d'erreur sont
   renvoyés dans `error.fields`.
+- Les en-têtes `X-Content-Type-Options: nosniff` et `Referrer-Policy` sont appliqués
+  à toutes les réponses.

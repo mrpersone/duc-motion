@@ -1,7 +1,12 @@
 import { Prisma, type PrismaClient, type User as PrismaUser } from "@prisma/client";
-import type { CreateUserData, UpdateUserData, UserRepository } from "../../application/ports.js";
+import type {
+  CreateUserData,
+  UpdateUserData,
+  UserProfileReader,
+  UserRepository,
+} from "../../application/ports.js";
 import { ConflictError } from "../../domain/errors.js";
-import type { User } from "../../domain/models.js";
+import { toPublicUser, type PublicProfile, type User } from "../../domain/models.js";
 
 function toDomain(row: PrismaUser): User {
   return {
@@ -18,7 +23,7 @@ function toDomain(row: PrismaUser): User {
   };
 }
 
-export class PrismaUserRepository implements UserRepository {
+export class PrismaUserRepository implements UserRepository, UserProfileReader {
   constructor(private readonly db: PrismaClient) {}
 
   async findById(id: string): Promise<User | null> {
@@ -51,5 +56,25 @@ export class PrismaUserRepository implements UserRepository {
   async update(id: string, data: UpdateUserData): Promise<User> {
     const row = await this.db.user.update({ where: { id }, data });
     return toDomain(row);
+  }
+
+  async findPublicProfile(username: string): Promise<PublicProfile | null> {
+    const row = await this.db.user.findUnique({
+      where: { username },
+      include: {
+        _count: {
+          select: { animations: true, followers: true, following: true },
+        },
+      },
+    });
+
+    if (!row) return null;
+
+    return {
+      ...toPublicUser(row),
+      animationsCount: row._count.animations,
+      followersCount: row._count.followers,
+      followingCount: row._count.following,
+    };
   }
 }

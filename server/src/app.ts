@@ -6,6 +6,7 @@ import { env } from "./config/env.js";
 import { attachUser } from "./http/middleware/attach-user.js";
 import { errorHandler } from "./http/middleware/error-handler.js";
 import { originGuard } from "./http/middleware/origin-guard.js";
+import { createAnimationRouter } from "./http/routes/animation-routes.js";
 import { createAuthRouter } from "./http/routes/auth-routes.js";
 import { createUserRouter } from "./http/routes/user-routes.js";
 
@@ -14,6 +15,12 @@ export function createApp(container: Container = buildContainer()): Express {
 
   app.disable("x-powered-by");
   app.set("trust proxy", 1);
+
+  app.use((_req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Referrer-Policy", "same-origin");
+    next();
+  });
 
   app.use(
     cors({
@@ -26,6 +33,16 @@ export function createApp(container: Container = buildContainer()): Express {
   app.use(originGuard(env.clientOrigin));
   app.use(attachUser(container.authService));
 
+  app.use(
+    "/uploads",
+    express.static(env.uploadsDir, {
+      index: false,
+      dotfiles: "deny",
+      maxAge: "1y",
+      immutable: true,
+    }),
+  );
+
   app.get("/api/health", (_req, res) => {
     res.json({
       status: "ok",
@@ -36,6 +53,7 @@ export function createApp(container: Container = buildContainer()): Express {
 
   app.use("/api/auth", createAuthRouter(container.authController));
   app.use("/api/users", createUserRouter(container.userController));
+  app.use("/api/animations", createAnimationRouter(container.animationController));
 
   app.use((_req, res) => {
     res.status(404).json({

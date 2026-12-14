@@ -42,3 +42,66 @@ export function toPublicUser(user: User): PublicUser {
     createdAt: user.createdAt.toISOString(),
   };
 }
+
+export interface PublicProfile extends PublicUser {
+  animationsCount: number;
+  followersCount: number;
+  followingCount: number;
+}
+
+export interface Animation {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  tags: string[];
+  filePath: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  durationSec: number | null;
+  thumbnailUrl: string | null;
+  views: number;
+  downloadsEnabled: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  authorId: string;
+}
+
+export interface AnimationWithStats extends Animation {
+  author: PublicUser;
+  likesCount: number;
+  downloadsCount: number;
+}
+
+export interface PublicAnimation extends Omit<Animation, 'createdAt' | 'updatedAt' | 'filePath' | 'authorId'> {
+  fileUrl: string;
+  createdAt: string;
+  updatedAt: string;
+  author: PublicUser;
+  likesCount: number;
+  downloadsCount: number;
+}
+
+export function toPublicAnimation(animation: AnimationWithStats, fileUrl: string): PublicAnimation {
+  return {
+    id: animation.id,
+    title: animation.title,
+    description: animation.description,
+    category: animation.category,
+    tags: animation.tags,
+    fileName: animation.fileName,
+    mimeType: animation.mimeType,
+    sizeBytes: animation.sizeBytes,
+    durationSec: animation.durationSec,
+    thumbnailUrl: animation.thumbnailUrl,
+    views: animation.views,
+    downloadsEnabled: animation.downloadsEnabled,
+    createdAt: animation.createdAt.toISOString(),
+    updatedAt: animation.updatedAt.toISOString(),
+    author: animation.author,
+    likesCount: animation.likesCount,
+    downloadsCount: animation.downloadsCount,
+    fileUrl,
+  };
+}
