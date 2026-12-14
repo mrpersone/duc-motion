@@ -27,5 +27,15 @@ jobs:
       - name: Vérifier les types et construire l'API
         run: npm run build --workspace server
 
+      - name: Lancer les tests de l'API
+        run: npm test
+
+      - name: Vérifier le jeu de données de démonstration
+        run: |
+          npm run db:push
+          npm run db:seed
+        env:
+          DATABASE_URL: file:./dev.db
+
       - name: Construire le client
         run: npm run build --workspace client

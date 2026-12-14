@@ -16,9 +16,15 @@ function ScrollToTop() {
 export function Layout() {
   return (
     <div className="flex min-h-svh flex-col">
+      <a
+        href="#contenu"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-acid-400 focus:px-4 focus:py-2 focus:font-medium focus:text-ink-950"
+      >
+        Aller au contenu
+      </a>
       <ScrollToTop />
       <Header />
-      <main className="flex-1">
+      <main id="contenu" className="flex-1">
         <Outlet />
       </main>
       <Footer />

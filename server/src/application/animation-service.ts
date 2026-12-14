@@ -83,31 +83,46 @@ export class AnimationService {
       extensionForMimeType(input.file.mimeType),
     );
 
+    let thumbnailPath: string | null = null;
     let thumbnailUrl: string | null = null;
-    if (input.thumbnail) {
-      const thumbnail = await this.deps.storage.save(
-        input.thumbnail.buffer,
-        extensionForMimeType(input.thumbnail.mimeType),
-      );
-      thumbnailUrl = thumbnail.url;
+
+    try {
+      if (input.thumbnail) {
+        const thumbnail = await this.deps.storage.save(
+          input.thumbnail.buffer,
+          extensionForMimeType(input.thumbnail.mimeType),
+        );
+        thumbnailPath = thumbnail.path;
+        thumbnailUrl = thumbnail.url;
+      }
+
+      const created = await this.deps.animations.create({
+        title: input.title,
+        description: input.description,
+        category: input.category,
+        tags: normalizeTags(input.tags),
+        filePath: file.path,
+        fileName: sanitizeFileName(
+          input.file.originalName,
+          extensionForMimeType(input.file.mimeType),
+        ),
+        mimeType: input.file.mimeType,
+        sizeBytes: input.file.size,
+        durationSec: input.durationSec,
+        thumbnailUrl,
+        downloadsEnabled: input.downloadsEnabled,
+        authorId: author.id,
+      });
+
+      return toPublicAnimation(created, file.url);
+    } catch (error) {
+      // Évite de laisser des fichiers orphelins si l'enregistrement échoue.
+      await this.deps.storage.remove(file.path).catch(() => undefined);
+      if (thumbnailPath) {
+        await this.deps.storage.remove(thumbnailPath).catch(() => undefined);
+      }
+      throw error;
     }
-
-    const created = await this.deps.animations.create({
-      title: input.title,
-      description: input.description,
-      category: input.category,
-      tags: normalizeTags(input.tags),
-      filePath: file.path,
-      fileName: sanitizeFileName(input.file.originalName, extensionForMimeType(input.file.mimeType)),
-      mimeType: input.file.mimeType,
-      sizeBytes: input.file.size,
-      durationSec: input.durationSec,
-      thumbnailUrl,
-      downloadsEnabled: input.downloadsEnabled,
-      authorId: author.id,
-    });
-
-    return toPublicAnimation(created, file.url);
   }
 
   async list(query: AnimationListQuery): Promise<AnimationListResult> {

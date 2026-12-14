@@ -144,3 +144,25 @@ token) sans toucher aux pages.
 - Rate-limit sur l'inscription et la connexion.
 - Validation systématique des entrées avec Zod.
 - Les requêtes SQL passent par Prisma (requêtes paramétrées).
+
+## Tests
+
+Les tests unitaires vivent dans `server/tests/` et s'exécutent avec le lanceur
+intégré de Node (via `tsx`), sans framework supplémentaire :
+
+- `tests/domain/` : règles pures (formats MIME, normalisation des tags, limites).
+- `tests/application/` : cas d'usage (`AnimationService`, `UserService`) avec des
+  doubles en mémoire qui implémentent les ports — aucune base de données requise.
+- `tests/helpers/fakes.ts` : dépôts, stockage, hachage et jetons factices.
+
+Les tests suivent donc la même inversion de dépendances que le code de
+production : les services sont testés à travers leurs interfaces, pas à travers
+Prisma.
+
+## Données de démonstration
+
+`server/prisma/seed.ts` crée trois créateurs et six animations. Les GIF sont
+produits à la volée par `gifenc` (palette fixe, 12 images, boucle infinie) et
+écrits dans `UPLOADS_DIR` : le seed fonctionne donc hors ligne, sans fichiers
+binaires versionnés. Les likes, téléchargements et abonnements rendent le fil et
+le tableau de bord immédiatement crédibles.
