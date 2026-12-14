@@ -52,7 +52,7 @@ export function createApp(container: Container = buildContainer()): Express {
   });
 
   app.use("/api/auth", createAuthRouter(container.authController));
-  app.use("/api/users", createUserRouter(container.userController));
+  app.use("/api/users", createUserRouter(container.userController, container.dashboardController));
   app.use("/api/animations", createAnimationRouter(container.animationController));
 
   app.use((_req, res) => {

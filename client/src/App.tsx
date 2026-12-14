@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import { Layout } from './components/layout/Layout'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import AnimationDetail from './pages/AnimationDetail'
+import Dashboard from './pages/Dashboard'
 import Explore from './pages/Explore'
 import Following from './pages/Following'
 import Home from './pages/Home'
@@ -25,6 +26,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Following />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
             </ProtectedRoute>
           }
         />

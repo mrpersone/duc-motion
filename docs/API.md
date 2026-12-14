@@ -40,6 +40,7 @@ Cookie : `dm_session`, `HttpOnly`, `SameSite=Lax`, durée 7 jours.
 | `GET` | `/users/:username` | non | — | `200 { profile }` |
 | `POST` | `/users/:username/subscribe` | oui | — | `200 { following, followersCount }` |
 | `DELETE` | `/users/:username/subscribe` | oui | — | `200 { following, followersCount }` |
+| `GET` | `/users/me/dashboard` | oui | — | `200 { dashboard }` |
 | `PATCH` | `/users/me` | oui | `{ displayName, bio }` | `200 { user }` |
 | `POST` | `/users/me/password` | oui | `{ currentPassword, newPassword }` | `204` |
 
@@ -48,6 +49,37 @@ et `followingCount`, ainsi que `isFollowing` (abonnement du visiteur connecté).
 S'abonner à soi-même renvoie `403`, un créateur inconnu `404`. Les deux opérations
 sont idempotentes. Le changement de mot de passe invalide toutes les autres
 sessions de l'utilisateur.
+
+`GET /users/me/dashboard` renvoie les statistiques du créateur connecté :
+
+```json
+{
+  "dashboard": {
+    "totals": {
+      "animations": 12,
+      "views": 1340,
+      "likes": 220,
+      "downloads": 76,
+      "followers": 48
+    },
+    "animations": [
+      {
+        "id": "cm...",
+        "title": "Neon Loop",
+        "thumbnailUrl": "/uploads/2026/12/uuid.jpg",
+        "views": 310,
+        "likesCount": 42,
+        "downloadsCount": 18,
+        "downloadsEnabled": true,
+        "createdAt": "2026-12-14T09:00:00.000Z"
+      }
+    ]
+  }
+}
+```
+
+Les totaux agrègent toutes les animations du créateur, les abonnés correspondent
+aux abonnements reçus. La liste est triée de la plus récente à la plus ancienne.
 
 ## Animations
 

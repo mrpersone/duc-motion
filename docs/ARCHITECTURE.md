@@ -50,21 +50,25 @@ Le cœur métier, sans Express, sans Prisma :
 Les cas d'usage, indépendants de la technique :
 
 - `ports.ts` : interfaces `UserRepository`, `SessionRepository`, `AnimationRepository`,
-  `SubscriptionRepository`, `FileStorage`, `PasswordHasher`, `TokenGenerator`,
-  `UserProfileReader`.
+  `SubscriptionRepository`, `DashboardReader`, `FileStorage`, `PasswordHasher`,
+  `TokenGenerator`, `UserProfileReader`.
 - `auth-service.ts` : inscription, connexion, déconnexion, résolution de session.
 - `user-service.ts` : profil public, abonnement/désabonnement, mise à jour du profil,
   changement de mot de passe.
 - `animation-service.ts` : publication, liste filtrable, fil des créateurs suivis,
   détail avec comptage de vue, likes, suppression et téléchargement contrôlé.
+- `dashboard-service.ts` : lecture du tableau de bord créateur (totaux et détail par
+  animation).
 
 ### 3. Infrastructure (`server/src/infrastructure`)
 
 Les implémentations concrètes des ports :
 
 - `PrismaUserRepository`, `PrismaSessionRepository`, `PrismaAnimationRepository`,
-  `PrismaSubscriptionRepository` : accès aux données. Le dépôt d'animations agrège
-  les compteurs (likes, téléchargements) et l'état `likedByMe` du visiteur.
+  `PrismaSubscriptionRepository`, `PrismaDashboardReader` : accès aux données. Le
+  dépôt d'animations agrège les compteurs (likes, téléchargements) et l'état
+  `likedByMe` du visiteur ; le lecteur de tableau de bord calcule les totaux en
+  lecture seule.
 - `BcryptPasswordHasher` : hachage des mots de passe.
 - `CryptoTokenGenerator` : génération et hachage des jetons de session.
 - `LocalFileStorage` : écriture des fichiers dans `uploads/année/mois`, suppression
@@ -125,7 +129,8 @@ Le cas des likes et des abonnements a suivi exactement cette méthode :
 - **`components/`** : composants présentationnels réutilisables (`AnimationCard`,
   `AnimationGrid`, `AnimationPlayer`).
 - **`pages/`** : composition des composants et appels aux services. `Following.tsx`
-  réutilise `useAnimations` avec l'option `following`.
+  réutilise `useAnimations` avec l'option `following` ; `Dashboard.tsx` expose les
+  statistiques du créateur avec une table sur ordinateur et des cartes sur mobile.
 
 Cette séparation permet de modifier le transport (par exemple ajouter un refresh
 token) sans toucher aux pages.

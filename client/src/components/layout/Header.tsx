@@ -7,9 +7,15 @@ import { Close, LogOut, Menu } from '../icons'
 import { Logo } from '../Logo'
 import { Avatar } from '../ui/Avatar'
 
-const baseNavItems = [
+const publicNav = [
   { to: '/explore', label: 'Explorer' },
   { to: '/upload', label: 'Publier' },
+]
+
+const memberNav = [
+  { to: '/explore', label: 'Explorer' },
+  { to: '/suivis', label: 'Abonnements' },
+  { to: '/dashboard', label: 'Tableau de bord' },
 ]
 
 export function Header() {
@@ -17,9 +23,8 @@ export function Header() {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
 
-  const navItems = user
-    ? [baseNavItems[0]!, { to: '/suivis', label: 'Abonnements' }, baseNavItems[1]!]
-    : baseNavItems
+  const navItems = user ? memberNav : publicNav
+  const mobileNavItems = user ? [...memberNav, { to: '/upload', label: 'Publier' }] : publicNav
 
   async function handleLogout() {
     await logout()
@@ -103,7 +108,7 @@ export function Header() {
       {open ? (
         <div id="mobile-menu" className="border-t border-white/8 bg-ink-900/95 px-5 py-4 backdrop-blur-xl md:hidden">
           <nav aria-label="Navigation mobile" className="flex flex-col gap-1">
-            {navItems.map((item) => (
+            {mobileNavItems.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}

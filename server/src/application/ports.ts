@@ -1,6 +1,7 @@
 import type {
   Animation,
   AnimationWithStats,
+  CreatorDashboard,
   PublicProfile,
   SessionRecord,
   User,
@@ -114,4 +115,8 @@ export interface SubscriptionRepository {
 
 export interface UserProfileReader {
   findPublicProfile(username: string): Promise<PublicProfile | null>;
+}
+
+export interface DashboardReader {
+  getForCreator(creatorId: string): Promise<CreatorDashboard>;
 }

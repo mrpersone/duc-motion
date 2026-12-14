@@ -13,6 +13,7 @@ télécharger et s'abonner aux créateurs.
 - Publication : upload 50 Mo / 60 s, miniature, titre, description, catégorie, tags, option de téléchargement
 - Consultation : feed, page animation, lecteur, recherche, filtres, fil des abonnements
 - Interactions : likes, téléchargements, abonnements, compteurs, vues
+- Tableau de bord créateur : totaux et détail par animation (vues, likes, téléchargements)
 - Administration : suppression de contenus
 
 ## Stack
@@ -93,7 +94,7 @@ Le détail et la correspondance avec les principes SOLID sont dans
 - [x] Étape 3 — Base de données et authentification
 - [x] Étape 4 — Upload, feed et lecteur
 - [x] Étape 5 — Likes et abonnements
-- [ ] Étape 6 — Recherche, profils, dashboard créateur
+- [x] Étape 6 — Recherche, profils, dashboard créateur
 - [ ] Étape 7 — Polish, tests, déploiement
 
 Le détail du périmètre est disponible dans

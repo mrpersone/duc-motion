@@ -112,3 +112,25 @@ export function toPublicAnimation(animation: AnimationWithStats, fileUrl: string
     fileUrl,
   };
 }
+
+export interface DashboardAnimation {
+  id: string;
+  title: string;
+  thumbnailUrl: string | null;
+  views: number;
+  likesCount: number;
+  downloadsCount: number;
+  downloadsEnabled: boolean;
+  createdAt: string;
+}
+
+export interface CreatorDashboard {
+  totals: {
+    animations: number;
+    views: number;
+    likes: number;
+    downloads: number;
+    followers: number;
+  };
+  animations: DashboardAnimation[];
+}

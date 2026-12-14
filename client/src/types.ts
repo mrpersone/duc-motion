@@ -69,6 +69,28 @@ export interface SubscriptionResult {
   followersCount: number
 }
 
+export interface DashboardAnimation {
+  id: string
+  title: string
+  thumbnailUrl: string | null
+  views: number
+  likesCount: number
+  downloadsCount: number
+  downloadsEnabled: boolean
+  createdAt: string
+}
+
+export interface CreatorDashboard {
+  totals: {
+    animations: number
+    views: number
+    likes: number
+    downloads: number
+    followers: number
+  }
+  animations: DashboardAnimation[]
+}
+
 export interface CreateAnimationInput {
   title: string
   description: string
