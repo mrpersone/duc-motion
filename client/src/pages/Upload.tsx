@@ -1,7 +1,6 @@
-import { Link } from 'react-router-dom'
-import { Lock, UploadCloud } from '../components/icons'
-import { buttonStyles } from '../lib/buttonStyles'
+import { UploadCloud } from '../components/icons'
 import { EmptyState } from '../components/ui/EmptyState'
+import { useAuth } from '../context/auth-context'
 import { usePageTitle } from '../lib/usePageTitle'
 
 const rules = [
@@ -13,31 +12,24 @@ const rules = [
 
 export default function Upload() {
   usePageTitle('Publier une animation')
+  const { user } = useAuth()
+
+  if (!user) return null
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-12">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-acid-400">Publication</p>
       <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-white">Publier une animation</h1>
       <p className="mt-3 max-w-2xl text-sm leading-6 text-mist-400">
-        Partagez votre création avec la communauté. Vérifiez les règles ci-dessous avant d'envoyer
-        votre fichier.
+        Bonjour {user.displayName}. Partagez votre création avec la communauté en respectant les
+        règles ci-dessous.
       </p>
 
       <div className="mt-10 grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
         <EmptyState
-          icon={<Lock />}
-          title="Connectez-vous pour publier"
-          description="La publication est réservée aux membres. Créez votre compte gratuitement pour envoyer votre première animation."
-          action={
-            <div className="flex flex-wrap justify-center gap-3">
-              <Link to="/register" className={buttonStyles('primary', 'md')}>
-                Créer un compte
-              </Link>
-              <Link to="/login" className={buttonStyles('secondary', 'md')}>
-                Se connecter
-              </Link>
-            </div>
-          }
+          icon={<UploadCloud />}
+          title="Le formulaire de publication arrive"
+          description="L'envoi de fichiers, la miniature et la publication seront activés à la prochaine étape du projet."
         />
 
         <aside className="rounded-2xl border border-white/10 bg-ink-850/70 p-6">

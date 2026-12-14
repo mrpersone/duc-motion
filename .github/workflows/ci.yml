@@ -19,6 +19,11 @@ jobs:
       - name: Installer les dépendances
         run: npm ci
 
+      - name: Générer le client Prisma
+        run: npm run db:generate --workspace server
+        env:
+          DATABASE_URL: file:./dev.db
+
       - name: Vérifier les types et construire l'API
         run: npm run build --workspace server
 

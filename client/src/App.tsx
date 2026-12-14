@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import { Layout } from './components/layout/Layout'
+import { ProtectedRoute } from './components/ProtectedRoute'
 import AnimationDetail from './pages/AnimationDetail'
 import Explore from './pages/Explore'
 import Home from './pages/Home'
@@ -18,10 +19,24 @@ export default function App() {
         <Route path="explore" element={<Explore />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
-        <Route path="upload" element={<Upload />} />
+        <Route
+          path="upload"
+          element={
+            <ProtectedRoute>
+              <Upload />
+            </ProtectedRoute>
+          }
+        />
         <Route path="a/:id" element={<AnimationDetail />} />
         <Route path="u/:username" element={<Profile />} />
-        <Route path="settings" element={<Settings />} />
+        <Route
+          path="settings"
+          element={
+            <ProtectedRoute>
+              <Settings />
+            </ProtectedRoute>
+          }
+        />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

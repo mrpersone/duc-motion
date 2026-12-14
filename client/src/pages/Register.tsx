@@ -1,17 +1,53 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { AuthShell } from '../components/layout/AuthShell'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
+import { useAuth } from '../context/auth-context'
+import { errorFields, errorMessage } from '../lib/errors'
 import { usePageTitle } from '../lib/usePageTitle'
 
 export default function Register() {
   usePageTitle('Créer un compte')
-  const [notice, setNotice] = useState(false)
+  const { user, register } = useAuth()
+  const navigate = useNavigate()
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const [error, setError] = useState<string | null>(null)
+  const [fields, setFields] = useState<Record<string, string>>({})
+  const [submitting, setSubmitting] = useState(false)
+
+  if (user) {
+    return <Navigate to="/" replace />
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setNotice(true)
+    const form = new FormData(event.currentTarget)
+    const password = String(form.get('password') ?? '')
+    const confirmPassword = String(form.get('confirmPassword') ?? '')
+
+    if (password !== confirmPassword) {
+      setFields({ confirmPassword: 'Les mots de passe ne correspondent pas.' })
+      return
+    }
+
+    setSubmitting(true)
+    setError(null)
+    setFields({})
+
+    try {
+      await register({
+        username: String(form.get('username') ?? ''),
+        email: String(form.get('email') ?? ''),
+        password,
+      })
+      navigate('/', { replace: true })
+    } catch (submitError) {
+      setError(errorMessage(submitError))
+      setFields(errorFields(submitError))
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -27,7 +63,7 @@ export default function Register() {
         </>
       }
     >
-      <form className="space-y-4" onSubmit={handleSubmit}>
+      <form className="space-y-4" onSubmit={handleSubmit} noValidate>
         <Input
           label="Nom de créateur"
           name="username"
@@ -37,8 +73,17 @@ export default function Register() {
           maxLength={24}
           placeholder="ex. studio.duck"
           hint="3 à 24 caractères : lettres, chiffres, points et tirets."
+          error={fields.username}
         />
-        <Input label="Email" name="email" type="email" autoComplete="email" required placeholder="vous@exemple.com" />
+        <Input
+          label="Email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          placeholder="vous@exemple.com"
+          error={fields.email}
+        />
         <Input
           label="Mot de passe"
           name="password"
@@ -47,6 +92,7 @@ export default function Register() {
           required
           minLength={8}
           placeholder="8 caractères minimum"
+          error={fields.password}
         />
         <Input
           label="Confirmer le mot de passe"
@@ -56,16 +102,18 @@ export default function Register() {
           required
           minLength={8}
           placeholder="Retapez votre mot de passe"
+          error={fields.confirmPassword}
         />
-        <Button type="submit" className="w-full">
-          Créer mon compte
-        </Button>
-        {notice ? (
-          <p className="rounded-xl border border-acid-400/25 bg-acid-400/10 px-3.5 py-3 text-xs leading-5 text-acid-400">
-            L'inscription sera bientôt activée : elle sera reliée à l'API à l'étape suivante du
-            projet.
+
+        {error ? (
+          <p role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-3 text-xs leading-5 text-rose-300">
+            {error}
           </p>
         ) : null}
+
+        <Button type="submit" className="w-full" disabled={submitting}>
+          {submitting ? 'Création…' : 'Créer mon compte'}
+        </Button>
       </form>
     </AuthShell>
   )

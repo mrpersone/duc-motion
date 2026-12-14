@@ -13,12 +13,18 @@
     "dev:server": "npm run dev --workspace server",
     "build": "npm run build --workspace server && npm run build --workspace client",
     "start": "npm run start --workspace server",
-    "lint": "npm run lint --workspace client"
+    "lint": "npm run lint --workspace client",
+    "db:generate": "npm run db:generate --workspace server",
+    "db:push": "npm run db:push --workspace server",
+    "db:studio": "npm run db:studio --workspace server"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"
   },
   "allowScripts": {
-    "esbuild@0.28.2": true
+    "esbuild@0.28.2": true,
+    "@prisma/client@6.19.3": true,
+    "prisma@6.19.3": true,
+    "@prisma/engines@6.19.3": true
   }
 }

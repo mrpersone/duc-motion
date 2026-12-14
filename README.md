@@ -48,7 +48,10 @@ npm install
 # 2. Configurer l'API
 cp server/.env.example server/.env
 
-# 3. Lancer client + API en développement
+# 3. Créer la base SQLite et générer le client Prisma
+npm run db:push
+
+# 4. Lancer client + API en développement
 npm run dev
 ```
 
@@ -64,12 +67,29 @@ npm run dev
 | `npm run dev:server` | Lance uniquement l'API Express |
 | `npm run build` | Construit l'API puis le client |
 | `npm start` | Démarre l'API compilée |
+| `npm run db:push` | Applique le schéma Prisma à la base SQLite |
+| `npm run db:generate` | Régénère le client Prisma |
+| `npm run db:studio` | Ouvre Prisma Studio |
+
+## Documentation
+
+- [Cahier des charges](docs/CAHIER_DES_CHARGES.md)
+- [Architecture et principes SOLID](docs/ARCHITECTURE.md)
+- [Référence de l'API](docs/API.md)
+
+## Architecture
+
+Le serveur est organisé en couches (`domain`, `application`, `infrastructure`,
+`http`) avec inversion de dépendances : les services métier dépendent d'interfaces
+(ports) et les implémentations Prisma/bcrypt sont injectées via un composition root.
+Le détail et la correspondance avec les principes SOLID sont dans
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Feuille de route
 
 - [x] Étape 1 — Initialisation, structure React + Express, CI
 - [x] Étape 2 — Design system, layout, pages
-- [ ] Étape 3 — Base de données et authentification
+- [x] Étape 3 — Base de données et authentification
 - [ ] Étape 4 — Upload, feed et lecteur
 - [ ] Étape 5 — Likes, téléchargements, abonnements
 - [ ] Étape 6 — Recherche, profils, dashboard créateur

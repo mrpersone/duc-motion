@@ -1,0 +1,108 @@
+// Duc Motion — modèle de données
+// SQLite pour le développement ; migration PostgreSQL prévue.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  username     String   @unique
+  passwordHash String
+  displayName  String
+  bio          String   @default("")
+  avatarUrl    String?
+  role         String   @default("user")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions     Session[]
+  animations   Animation[]
+  likes        Like[]
+  downloads    Download[]
+  following    Subscription[] @relation("Subscriber")
+  followers    Subscription[] @relation("Creator")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Animation {
+  id               String   @id @default(cuid())
+  title            String
+  description      String   @default("")
+  category         String
+  tags             String   @default("")
+  filePath         String
+  fileName         String
+  mimeType         String
+  sizeBytes        Int
+  durationSec      Float?
+  thumbnailUrl     String?
+  views            Int      @default(0)
+  downloadsEnabled Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  likes     Like[]
+  downloads Download[]
+
+  @@index([createdAt])
+  @@index([authorId])
+}
+
+model Like {
+  userId      String
+  animationId String
+  createdAt   DateTime @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  animation Animation @relation(fields: [animationId], references: [id], onDelete: Cascade)
+
+  @@id([userId, animationId])
+  @@index([animationId])
+}
+
+model Download {
+  id          String   @id @default(cuid())
+  animationId String
+  userId      String?
+  createdAt   DateTime @default(now())
+
+  animation Animation @relation(fields: [animationId], references: [id], onDelete: Cascade)
+  user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([animationId])
+  @@index([userId])
+}
+
+model Subscription {
+  subscriberId String
+  creatorId    String
+  createdAt    DateTime @default(now())
+
+  subscriber User @relation("Subscriber", fields: [subscriberId], references: [id], onDelete: Cascade)
+  creator    User @relation("Creator", fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@id([subscriberId, creatorId])
+  @@index([creatorId])
+}

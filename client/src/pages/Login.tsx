@@ -1,17 +1,47 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { AuthShell } from '../components/layout/AuthShell'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
+import { useAuth } from '../context/auth-context'
+import { errorFields, errorMessage } from '../lib/errors'
 import { usePageTitle } from '../lib/usePageTitle'
 
 export default function Login() {
   usePageTitle('Connexion')
-  const [notice, setNotice] = useState(false)
+  const { user, login } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const from = (location.state as { from?: string } | null)?.from ?? '/'
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const [error, setError] = useState<string | null>(null)
+  const [fields, setFields] = useState<Record<string, string>>({})
+  const [submitting, setSubmitting] = useState(false)
+
+  if (user) {
+    return <Navigate to={from} replace />
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setNotice(true)
+    const form = new FormData(event.currentTarget)
+
+    setSubmitting(true)
+    setError(null)
+    setFields({})
+
+    try {
+      await login({
+        email: String(form.get('email') ?? ''),
+        password: String(form.get('password') ?? ''),
+      })
+      navigate(from, { replace: true })
+    } catch (submitError) {
+      setError(errorMessage(submitError))
+      setFields(errorFields(submitError))
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -27,26 +57,35 @@ export default function Login() {
         </>
       }
     >
-      <form className="space-y-4" onSubmit={handleSubmit}>
-        <Input label="Email" name="email" type="email" autoComplete="email" required placeholder="vous@exemple.com" />
+      <form className="space-y-4" onSubmit={handleSubmit} noValidate>
+        <Input
+          label="Email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          placeholder="vous@exemple.com"
+          error={fields.email}
+        />
         <Input
           label="Mot de passe"
           name="password"
           type="password"
           autoComplete="current-password"
           required
-          minLength={8}
-          placeholder="8 caractères minimum"
+          placeholder="Votre mot de passe"
+          error={fields.password}
         />
-        <Button type="submit" className="w-full">
-          Se connecter
-        </Button>
-        {notice ? (
-          <p className="rounded-xl border border-acid-400/25 bg-acid-400/10 px-3.5 py-3 text-xs leading-5 text-acid-400">
-            L'authentification sera bientôt activée : la connexion sera reliée à l'API à l'étape
-            suivante du projet.
+
+        {error ? (
+          <p role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-3 text-xs leading-5 text-rose-300">
+            {error}
           </p>
         ) : null}
+
+        <Button type="submit" className="w-full" disabled={submitting}>
+          {submitting ? 'Connexion…' : 'Se connecter'}
+        </Button>
       </form>
     </AuthShell>
   )
