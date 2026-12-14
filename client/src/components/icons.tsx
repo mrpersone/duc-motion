@@ -39,6 +39,14 @@ export function Heart({ className = defaults }: IconProps) {
   )
 }
 
+export function HeartFilled({ className = defaults }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M12 20.5s-7.8-4.8-7.8-10.4A5 5 0 0 1 12 6.4a5 5 0 0 1 7.8 3.7c0 5.6-7.8 10.4-7.8 10.4Z" />
+    </svg>
+  )
+}
+
 export function Download({ className = defaults }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>

@@ -81,6 +81,8 @@ export interface ListAnimationsQuery {
   category?: string;
   search?: string;
   authorId?: string;
+  authorIds?: string[];
+  viewerId?: string;
   limit: number;
   offset: number;
 }
@@ -92,11 +94,22 @@ export interface AnimationPage {
 
 export interface AnimationRepository {
   create(data: CreateAnimationData): Promise<AnimationWithStats>;
-  findById(id: string): Promise<AnimationWithStats | null>;
+  findById(id: string, viewerId?: string): Promise<AnimationWithStats | null>;
   list(query: ListAnimationsQuery): Promise<AnimationPage>;
   incrementViews(id: string): Promise<number>;
   recordDownload(animationId: string, userId: string | null): Promise<void>;
+  like(animationId: string, userId: string): Promise<void>;
+  unlike(animationId: string, userId: string): Promise<void>;
+  countLikes(animationId: string): Promise<number>;
   delete(id: string): Promise<void>;
+}
+
+export interface SubscriptionRepository {
+  exists(subscriberId: string, creatorId: string): Promise<boolean>;
+  create(subscriberId: string, creatorId: string): Promise<void>;
+  delete(subscriberId: string, creatorId: string): Promise<void>;
+  countFollowers(creatorId: string): Promise<number>;
+  findCreatorIds(subscriberId: string): Promise<string[]>;
 }
 
 export interface UserProfileReader {

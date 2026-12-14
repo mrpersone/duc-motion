@@ -26,6 +26,23 @@ export class AnimationController {
         category: query.category && query.category !== "Tout" ? query.category : undefined,
         search: query.q || undefined,
         author: query.author,
+        viewerId: req.user?.id,
+        limit: query.limit,
+        offset: query.offset,
+      });
+
+      res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  following = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const query = parseBody(listAnimationsSchema, req.query);
+      const result = await this.animations.listFollowing(req.user!.id, {
+        category: query.category && query.category !== "Tout" ? query.category : undefined,
+        search: query.q || undefined,
         limit: query.limit,
         offset: query.offset,
       });
@@ -38,10 +55,30 @@ export class AnimationController {
 
   show = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const animation = await this.animations.getById(routeParam(req, "id"), {
-        countView: req.query.view !== "0",
-      });
+      const animation = await this.animations.getById(
+        routeParam(req, "id"),
+        { countView: req.query.view !== "0" },
+        req.user?.id,
+      );
       res.json({ animation });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  like = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await this.animations.like(routeParam(req, "id"), req.user!.id);
+      res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  unlike = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await this.animations.unlike(routeParam(req, "id"), req.user!.id);
+      res.json(result);
     } catch (error) {
       next(error);
     }

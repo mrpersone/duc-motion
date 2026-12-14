@@ -1,8 +1,13 @@
 import { ForbiddenError, NotFoundError } from "../domain/errors.js";
-import { toPublicUser, type PublicProfile, type PublicUser } from "../domain/models.js";
+import {
+  toPublicUser,
+  type PublicProfileView,
+  type PublicUser,
+} from "../domain/models.js";
 import type {
   PasswordHasher,
   SessionRepository,
+  SubscriptionRepository,
   TokenGenerator,
   UserProfileReader,
   UserRepository,
@@ -13,10 +18,16 @@ export interface UpdateProfileInput {
   bio: string;
 }
 
+export interface SubscriptionResult {
+  following: boolean;
+  followersCount: number;
+}
+
 interface UserServiceDeps {
   users: UserRepository;
   profiles: UserProfileReader;
   sessions: SessionRepository;
+  subscriptions: SubscriptionRepository;
   passwordHasher: PasswordHasher;
   tokens: TokenGenerator;
 }
@@ -24,10 +35,38 @@ interface UserServiceDeps {
 export class UserService {
   constructor(private readonly deps: UserServiceDeps) {}
 
-  async getPublicProfile(username: string): Promise<PublicProfile> {
+  async getPublicProfile(username: string, viewerId?: string): Promise<PublicProfileView> {
     const profile = await this.deps.profiles.findPublicProfile(username.trim().toLowerCase());
     if (!profile) throw new NotFoundError("Ce créateur n'existe pas.");
-    return profile;
+
+    const isFollowing =
+      viewerId && viewerId !== profile.id
+        ? await this.deps.subscriptions.exists(viewerId, profile.id)
+        : false;
+
+    return { ...profile, isFollowing };
+  }
+
+  async subscribe(actor: PublicUser, username: string): Promise<SubscriptionResult> {
+    const creator = await this.requireCreator(username);
+    this.assertNotSelf(actor, creator.id, "Vous ne pouvez pas vous abonner à vous-même.");
+
+    await this.deps.subscriptions.create(actor.id, creator.id);
+    return {
+      following: true,
+      followersCount: await this.deps.subscriptions.countFollowers(creator.id),
+    };
+  }
+
+  async unsubscribe(actor: PublicUser, username: string): Promise<SubscriptionResult> {
+    const creator = await this.requireCreator(username);
+    this.assertNotSelf(actor, creator.id, "Vous ne pouvez pas vous désabonner de vous-même.");
+
+    await this.deps.subscriptions.delete(actor.id, creator.id);
+    return {
+      following: false,
+      followersCount: await this.deps.subscriptions.countFollowers(creator.id),
+    };
   }
 
   async updateProfile(userId: string, input: UpdateProfileInput): Promise<PublicUser> {
@@ -67,5 +106,15 @@ export class UserService {
     const user = await this.deps.users.findById(userId);
     if (!user) throw new NotFoundError("Utilisateur introuvable.");
     return user;
+  }
+
+  private async requireCreator(username: string) {
+    const creator = await this.deps.users.findByUsername(username.trim().toLowerCase());
+    if (!creator) throw new NotFoundError("Ce créateur n'existe pas.");
+    return creator;
+  }
+
+  private assertNotSelf(actor: PublicUser, creatorId: string, message: string): void {
+    if (actor.id === creatorId) throw new ForbiddenError(message);
   }
 }

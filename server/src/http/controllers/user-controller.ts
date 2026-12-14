@@ -9,8 +9,29 @@ export class UserController {
 
   show = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const profile = await this.users.getPublicProfile(routeParam(req, "username"));
+      const profile = await this.users.getPublicProfile(
+        routeParam(req, "username"),
+        req.user?.id,
+      );
       res.json({ profile });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  subscribe = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await this.users.subscribe(req.user!, routeParam(req, "username"));
+      res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  unsubscribe = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await this.users.unsubscribe(req.user!, routeParam(req, "username"));
+      res.json(result);
     } catch (error) {
       next(error);
     }

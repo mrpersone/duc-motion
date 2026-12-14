@@ -3,8 +3,12 @@ import { errorMessage } from '../lib/errors'
 import { animationService } from '../services/animations'
 import type { Animation, AnimationQuery } from '../types'
 
-export function useAnimations(query: AnimationQuery) {
+export function useAnimations(
+  query: AnimationQuery,
+  options: { following?: boolean } = {},
+) {
   const { category, q, author, limit = 12 } = query
+  const following = options.following ?? false
 
   const [animations, setAnimations] = useState<Animation[]>([])
   const [total, setTotal] = useState(0)
@@ -18,8 +22,11 @@ export function useAnimations(query: AnimationQuery) {
     setLoading(true)
     setError(null)
 
-    animationService
-      .list({ category, q, author, limit, offset: 0 }, controller.signal)
+    const request = following
+      ? animationService.listFollowing({ category, q, limit, offset: 0 }, controller.signal)
+      : animationService.list({ category, q, author, limit, offset: 0 }, controller.signal)
+
+    request
       .then((page) => {
         setAnimations(page.items)
         setTotal(page.total)
@@ -33,20 +40,27 @@ export function useAnimations(query: AnimationQuery) {
       })
 
     return () => controller.abort()
-  }, [category, q, author, limit, reloadToken])
+  }, [category, q, author, limit, reloadToken, following])
 
   const loadMore = useCallback(async () => {
     if (loadingMore || animations.length >= total) return
 
     setLoadingMore(true)
     try {
-      const page = await animationService.list({
-        category,
-        q,
-        author,
-        limit,
-        offset: animations.length,
-      })
+      const page = following
+        ? await animationService.listFollowing({
+            category,
+            q,
+            limit,
+            offset: animations.length,
+          })
+        : await animationService.list({
+            category,
+            q,
+            author,
+            limit,
+            offset: animations.length,
+          })
       setAnimations((current) => [...current, ...page.items])
       setTotal(page.total)
     } catch (requestError) {
@@ -54,7 +68,7 @@ export function useAnimations(query: AnimationQuery) {
     } finally {
       setLoadingMore(false)
     }
-  }, [animations.length, author, category, limit, loadingMore, q, total])
+  }, [animations.length, author, category, following, limit, loadingMore, q, total])
 
   const reload = useCallback(() => setReloadToken((value) => value + 1), [])
 

@@ -38,11 +38,15 @@ Cookie : `dm_session`, `HttpOnly`, `SameSite=Lax`, durée 7 jours.
 | Méthode | Route | Auth | Corps | Réponse |
 | --- | --- | --- | --- | --- |
 | `GET` | `/users/:username` | non | — | `200 { profile }` |
+| `POST` | `/users/:username/subscribe` | oui | — | `200 { following, followersCount }` |
+| `DELETE` | `/users/:username/subscribe` | oui | — | `200 { following, followersCount }` |
 | `PATCH` | `/users/me` | oui | `{ displayName, bio }` | `200 { user }` |
 | `POST` | `/users/me/password` | oui | `{ currentPassword, newPassword }` | `204` |
 
 Le profil public contient en plus les compteurs `animationsCount`, `followersCount`
-et `followingCount`. Le changement de mot de passe invalide toutes les autres
+et `followingCount`, ainsi que `isFollowing` (abonnement du visiteur connecté).
+S'abonner à soi-même renvoie `403`, un créateur inconnu `404`. Les deux opérations
+sont idempotentes. Le changement de mot de passe invalide toutes les autres
 sessions de l'utilisateur.
 
 ## Animations
@@ -50,9 +54,12 @@ sessions de l'utilisateur.
 | Méthode | Route | Auth | Corps | Réponse |
 | --- | --- | --- | --- | --- |
 | `GET` | `/animations` | non | — | `200 { items, total, limit, offset }` |
+| `GET` | `/animations/following` | oui | — | `200 { items, total, limit, offset }` |
 | `GET` | `/animations/:id` | non | — | `200 { animation }` |
 | `GET` | `/animations/:id/download` | non | — | fichier (`403` si désactivé) |
 | `POST` | `/animations` | oui | `multipart/form-data` | `201 { animation }` |
+| `POST` | `/animations/:id/like` | oui | — | `200 { liked, likesCount }` |
+| `DELETE` | `/animations/:id/like` | oui | — | `200 { liked, likesCount }` |
 | `DELETE` | `/animations/:id` | oui | — | `204` |
 
 Paramètres de liste :
@@ -64,6 +71,14 @@ Paramètres de liste :
 
 Chaque appel à `GET /animations/:id` incrémente le compteur de vues. Ajoutez
 `?view=0` pour consulter une animation sans compter une vue.
+
+`GET /animations/following` renvoie uniquement les animations des créateurs suivis
+par l'utilisateur connecté (fil « Abonnements »). Il accepte `category`, `q`,
+`limit` et `offset`.
+
+Les routes de like sont idempotentes et renvoient l'état à jour. Le champ
+`likedByMe` de chaque animation dépend du visiteur : il vaut `false` pour un
+utilisateur anonyme.
 
 ### Publication
 
@@ -117,7 +132,8 @@ téléchargement réussi est enregistré et alimente `downloadsCount`.
     "avatarUrl": null
   },
   "likesCount": 7,
-  "downloadsCount": 3
+  "downloadsCount": 3,
+  "likedByMe": false
 }
 ```
 

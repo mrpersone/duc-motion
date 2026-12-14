@@ -211,6 +211,7 @@ export default function Upload() {
         },
         likesCount: 0,
         downloadsCount: 0,
+        likedByMe: false,
       }
     : null
 

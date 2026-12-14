@@ -11,7 +11,7 @@ télécharger et s'abonner aux créateurs.
 
 - Comptes : inscription, connexion, profil public `/u/[pseudo]`, paramètres
 - Publication : upload 50 Mo / 60 s, miniature, titre, description, catégorie, tags, option de téléchargement
-- Consultation : feed, page animation, lecteur, recherche, filtres
+- Consultation : feed, page animation, lecteur, recherche, filtres, fil des abonnements
 - Interactions : likes, téléchargements, abonnements, compteurs, vues
 - Administration : suppression de contenus
 
@@ -92,7 +92,7 @@ Le détail et la correspondance avec les principes SOLID sont dans
 - [x] Étape 2 — Design system, layout, pages
 - [x] Étape 3 — Base de données et authentification
 - [x] Étape 4 — Upload, feed et lecteur
-- [ ] Étape 5 — Likes et abonnements
+- [x] Étape 5 — Likes et abonnements
 - [ ] Étape 6 — Recherche, profils, dashboard créateur
 - [ ] Étape 7 — Polish, tests, déploiement
 

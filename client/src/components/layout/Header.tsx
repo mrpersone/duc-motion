@@ -7,7 +7,7 @@ import { Close, LogOut, Menu } from '../icons'
 import { Logo } from '../Logo'
 import { Avatar } from '../ui/Avatar'
 
-const navItems = [
+const baseNavItems = [
   { to: '/explore', label: 'Explorer' },
   { to: '/upload', label: 'Publier' },
 ]
@@ -16,6 +16,10 @@ export function Header() {
   const { user, loading, logout } = useAuth()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
+
+  const navItems = user
+    ? [baseNavItems[0]!, { to: '/suivis', label: 'Abonnements' }, baseNavItems[1]!]
+    : baseNavItems
 
   async function handleLogout() {
     await logout()

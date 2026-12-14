@@ -50,18 +50,21 @@ Le cœur métier, sans Express, sans Prisma :
 Les cas d'usage, indépendants de la technique :
 
 - `ports.ts` : interfaces `UserRepository`, `SessionRepository`, `AnimationRepository`,
-  `FileStorage`, `PasswordHasher`, `TokenGenerator`, `UserProfileReader`.
+  `SubscriptionRepository`, `FileStorage`, `PasswordHasher`, `TokenGenerator`,
+  `UserProfileReader`.
 - `auth-service.ts` : inscription, connexion, déconnexion, résolution de session.
-- `user-service.ts` : profil public, mise à jour du profil, changement de mot de passe.
-- `animation-service.ts` : publication, liste filtrable, détail avec comptage de vue,
-  suppression et téléchargement contrôlé.
+- `user-service.ts` : profil public, abonnement/désabonnement, mise à jour du profil,
+  changement de mot de passe.
+- `animation-service.ts` : publication, liste filtrable, fil des créateurs suivis,
+  détail avec comptage de vue, likes, suppression et téléchargement contrôlé.
 
 ### 3. Infrastructure (`server/src/infrastructure`)
 
 Les implémentations concrètes des ports :
 
-- `PrismaUserRepository`, `PrismaSessionRepository`, `PrismaAnimationRepository` :
-  accès aux données.
+- `PrismaUserRepository`, `PrismaSessionRepository`, `PrismaAnimationRepository`,
+  `PrismaSubscriptionRepository` : accès aux données. Le dépôt d'animations agrège
+  les compteurs (likes, téléchargements) et l'état `likedByMe` du visiteur.
 - `BcryptPasswordHasher` : hachage des mots de passe.
 - `CryptoTokenGenerator` : génération et hachage des jetons de session.
 - `LocalFileStorage` : écriture des fichiers dans `uploads/année/mois`, suppression
@@ -94,15 +97,17 @@ d'assemblage de l'application.
 
 ### Exemple : ajouter une fonctionnalité
 
-Pour ajouter « liker une animation » :
+Le cas des likes et des abonnements a suivi exactement cette méthode :
 
-1. `domain` : définir les règles (un like par utilisateur, pas d'auto-like).
-2. `application/ports.ts` : ajouter `LikeRepository`.
-3. `application/like-service.ts` : implémenter le cas d'usage.
-4. `infrastructure/prisma/like-repository.ts` : implémenter le port.
-5. `http/controllers/like-controller.ts` + `routes/like-routes.ts`.
-6. `composition-root.ts` : injecter le dépôt et le service.
-7. `app.ts` : monter le routeur.
+1. `domain` : aucune règle nouvelle hors `ForbiddenError` (pas d'auto-abonnement).
+2. `application/ports.ts` : ajout de `SubscriptionRepository` et des méthodes
+   `like`, `unlike`, `countLikes`, `findCreatorIds` sur `AnimationRepository`.
+3. `application` : les cas d'usage vivent dans `AnimationService` et `UserService`.
+4. `infrastructure/prisma/subscription-repository.ts` : implémentation du port.
+5. `http` : routes `POST/DELETE /animations/:id/like` et
+   `POST/DELETE /users/:username/subscribe`.
+6. `composition-root.ts` : injection du dépôt et du service.
+7. Aucune modification des services existants en dehors de leurs dépendances.
 
 ## Client : organisation
 
@@ -111,14 +116,16 @@ Pour ajouter « liker une animation » :
 - **`lib/media.ts`** : validation des formats/tailles, extraction de la durée et
   capture de miniature côté navigateur.
 - **`services/`** : une fonction par cas d'usage API (`authService`, `userService`,
-  `animationService`). L'upload passe par `XMLHttpRequest` pour exposer la progression.
+  `profileService`, `animationService`). L'upload passe par `XMLHttpRequest` pour
+  exposer la progression.
 - **`context/`** : `AuthProvider` orchestre l'état de session ; `auth-context.ts`
   expose le contexte et le hook `useAuth`.
 - **`hooks/useAnimations.ts`** : chargement, rafraîchissement et pagination d'un flux
-  filtré, avec annulation des requêtes obsolètes.
+  filtré (global ou abonnements), avec annulation des requêtes obsolètes.
 - **`components/`** : composants présentationnels réutilisables (`AnimationCard`,
   `AnimationGrid`, `AnimationPlayer`).
-- **`pages/`** : composition des composants et appels aux services.
+- **`pages/`** : composition des composants et appels aux services. `Following.tsx`
+  réutilise `useAnimations` avec l'option `following`.
 
 Cette séparation permet de modifier le transport (par exemple ajouter un refresh
 token) sans toucher aux pages.

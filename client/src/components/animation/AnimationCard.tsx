@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { cn } from '../../lib/cn'
 import { formatCount, formatDuration, formatRelativeDate } from '../../lib/format'
 import type { Animation } from '../../types'
-import { Eye, Heart, Play } from '../icons'
+import { Eye, Heart, HeartFilled, Play } from '../icons'
 import { Avatar } from '../ui/Avatar'
 
 const fallbackArt =
@@ -98,7 +98,11 @@ export function AnimationCard({ animation }: { animation: Animation }) {
               {formatCount(animation.views)}
             </span>
             <span className="inline-flex items-center gap-1">
-              <Heart className="size-3.5" />
+              {animation.likedByMe ? (
+                <HeartFilled className="size-3.5 text-acid-400" />
+              ) : (
+                <Heart className="size-3.5" />
+              )}
               {formatCount(animation.likesCount)}
             </span>
             <span className="ml-auto">{formatRelativeDate(animation.createdAt)}</span>

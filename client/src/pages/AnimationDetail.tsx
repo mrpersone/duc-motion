@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AnimationPlayer } from '../components/animation/AnimationPlayer'
-import { Download, Eye, Film, Heart, Trash } from '../components/icons'
+import { Download, Eye, Film, Heart, HeartFilled, Trash } from '../components/icons'
 import { Avatar } from '../components/ui/Avatar'
 import { buttonStyles } from '../lib/buttonStyles'
 import { EmptyState } from '../components/ui/EmptyState'
@@ -17,12 +17,14 @@ export default function AnimationDetail() {
   const { id } = useParams<{ id: string }>()
   const { user } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
 
   const [animation, setAnimation] = useState<Animation | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [notFound, setNotFound] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [liking, setLiking] = useState(false)
 
   usePageTitle(animation?.title ?? 'Animation')
 
@@ -64,6 +66,39 @@ export default function AnimationDetail() {
     } catch (requestError) {
       setError(errorMessage(requestError))
       setDeleting(false)
+    }
+  }
+
+  async function handleLike() {
+    if (!animation || liking) return
+
+    const previousLiked = animation.likedByMe
+    const previousCount = animation.likesCount
+    const nextLiked = !previousLiked
+
+    setLiking(true)
+    setError(null)
+    setAnimation({
+      ...animation,
+      likedByMe: nextLiked,
+      likesCount: Math.max(0, previousCount + (nextLiked ? 1 : -1)),
+    })
+
+    try {
+      const result = nextLiked
+        ? await animationService.like(animation.id)
+        : await animationService.unlike(animation.id)
+
+      setAnimation((current) =>
+        current ? { ...current, likedByMe: result.liked, likesCount: result.likesCount } : current,
+      )
+    } catch (requestError) {
+      setAnimation((current) =>
+        current ? { ...current, likedByMe: previousLiked, likesCount: previousCount } : current,
+      )
+      setError(errorMessage(requestError))
+    } finally {
+      setLiking(false)
     }
   }
 
@@ -184,6 +219,32 @@ export default function AnimationDetail() {
             </Link>
 
             <div className="mt-5 space-y-2.5">
+              {user ? (
+                <button
+                  type="button"
+                  onClick={handleLike}
+                  disabled={liking}
+                  aria-pressed={animation.likedByMe}
+                  className={buttonStyles(
+                    animation.likedByMe ? 'outline' : 'secondary',
+                    'md',
+                    'w-full',
+                  )}
+                >
+                  {animation.likedByMe ? <HeartFilled /> : <Heart />}
+                  {animation.likedByMe ? 'Aimé' : "J'aime"} · {formatCount(animation.likesCount)}
+                </button>
+              ) : (
+                <Link
+                  to="/login"
+                  state={{ from: location.pathname }}
+                  className={buttonStyles('secondary', 'md', 'w-full')}
+                >
+                  <Heart />
+                  J'aime · {formatCount(animation.likesCount)}
+                </Link>
+              )}
+
               {animation.downloadsEnabled ? (
                 <a
                   href={animationService.downloadUrl(animation.id)}

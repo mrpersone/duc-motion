@@ -23,6 +23,8 @@ export default function Profile() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [notFound, setNotFound] = useState(false)
+  const [subscriptionPending, setSubscriptionPending] = useState(false)
+  const [subscriptionError, setSubscriptionError] = useState<string | null>(null)
 
   const { animations, loading: animationsLoading } = useAnimations({ author: username, limit: 24 })
 
@@ -82,6 +84,31 @@ export default function Profile() {
   }
 
   const isOwner = user?.id === profile.id
+  const currentProfile = profile
+
+  async function toggleSubscription() {
+    if (subscriptionPending) return
+
+    const wasFollowing = currentProfile.isFollowing
+    setSubscriptionPending(true)
+    setSubscriptionError(null)
+
+    try {
+      const result = wasFollowing
+        ? await profileService.unsubscribe(currentProfile.username)
+        : await profileService.subscribe(currentProfile.username)
+
+      setProfile((current) =>
+        current
+          ? { ...current, isFollowing: result.following, followersCount: result.followersCount }
+          : current,
+      )
+    } catch (requestError) {
+      setSubscriptionError(errorMessage(requestError))
+    } finally {
+      setSubscriptionPending(false)
+    }
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-5 py-12">
@@ -129,8 +156,28 @@ export default function Profile() {
             <Link to="/settings" className={buttonStyles('secondary', 'md')}>
               Modifier le profil
             </Link>
-          ) : null}
+          ) : user ? (
+            <button
+              type="button"
+              onClick={toggleSubscription}
+              disabled={subscriptionPending}
+              aria-pressed={profile.isFollowing}
+              className={buttonStyles(profile.isFollowing ? 'outline' : 'primary', 'md')}
+            >
+              {subscriptionPending ? 'Mise à jour…' : profile.isFollowing ? 'Abonné' : "S'abonner"}
+            </button>
+          ) : (
+            <Link to="/login" state={{ from: `/u/${profile.username}` }} className={buttonStyles('primary', 'md')}>
+              S'abonner
+            </Link>
+          )}
         </div>
+
+        {subscriptionError ? (
+          <p role="alert" className="relative mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
+            {subscriptionError}
+          </p>
+        ) : null}
       </header>
 
       <section className="mt-10">

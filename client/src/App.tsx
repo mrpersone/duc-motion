@@ -3,6 +3,7 @@ import { Layout } from './components/layout/Layout'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import AnimationDetail from './pages/AnimationDetail'
 import Explore from './pages/Explore'
+import Following from './pages/Following'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
@@ -19,6 +20,14 @@ export default function App() {
         <Route path="explore" element={<Explore />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
+        <Route
+          path="suivis"
+          element={
+            <ProtectedRoute>
+              <Following />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="upload"
           element={

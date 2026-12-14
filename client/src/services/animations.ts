@@ -1,5 +1,5 @@
 import { ApiError, api } from '../lib/api'
-import type { Animation, AnimationPage, AnimationQuery, CreateAnimationInput } from '../types'
+import type { Animation, AnimationPage, AnimationQuery, CreateAnimationInput, LikeResult } from '../types'
 
 function queryString(query: AnimationQuery): string {
   const params = new URLSearchParams()
@@ -19,9 +19,21 @@ export const animationService = {
     return api.get<AnimationPage>(`/animations${queryString(query)}`, { signal })
   },
 
+  listFollowing(query: AnimationQuery = {}, signal?: AbortSignal): Promise<AnimationPage> {
+    return api.get<AnimationPage>(`/animations/following${queryString(query)}`, { signal })
+  },
+
   async get(id: string): Promise<Animation> {
     const data = await api.get<{ animation: Animation }>(`/animations/${id}`)
     return data.animation
+  },
+
+  like(id: string): Promise<LikeResult> {
+    return api.post<LikeResult>(`/animations/${id}/like`)
+  },
+
+  unlike(id: string): Promise<LikeResult> {
+    return api.delete<LikeResult>(`/animations/${id}/like`)
   },
 
   create(input: CreateAnimationInput, onProgress?: (ratio: number) => void): Promise<Animation> {

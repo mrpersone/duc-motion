@@ -13,9 +13,12 @@ export function createAnimationRouter(controller: AnimationController): Router {
   });
 
   router.get("/", controller.list);
+  router.get("/following", requireAuth, controller.following);
   router.get("/:id", controller.show);
   router.get("/:id/download", controller.download);
   router.post("/", requireAuth, publishLimiter, uploadAnimationFiles, controller.create);
+  router.post("/:id/like", requireAuth, controller.like);
+  router.delete("/:id/like", requireAuth, controller.unlike);
   router.delete("/:id", requireAuth, controller.remove);
 
   return router;

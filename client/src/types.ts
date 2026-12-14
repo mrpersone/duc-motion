@@ -12,6 +12,7 @@ export interface PublicProfile extends User {
   animationsCount: number
   followersCount: number
   followingCount: number
+  isFollowing: boolean
 }
 
 export interface AnimationAuthor {
@@ -40,6 +41,7 @@ export interface Animation {
   author: AnimationAuthor
   likesCount: number
   downloadsCount: number
+  likedByMe: boolean
 }
 
 export interface AnimationPage {
@@ -55,6 +57,16 @@ export interface AnimationQuery {
   author?: string
   limit?: number
   offset?: number
+}
+
+export interface LikeResult {
+  liked: boolean
+  likesCount: number
+}
+
+export interface SubscriptionResult {
+  following: boolean
+  followersCount: number
 }
 
 export interface CreateAnimationInput {

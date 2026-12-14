@@ -5,6 +5,7 @@ import { env } from "./config/env.js";
 import { prisma } from "./infrastructure/prisma/client.js";
 import { PrismaAnimationRepository } from "./infrastructure/prisma/animation-repository.js";
 import { PrismaSessionRepository } from "./infrastructure/prisma/session-repository.js";
+import { PrismaSubscriptionRepository } from "./infrastructure/prisma/subscription-repository.js";
 import { PrismaUserRepository } from "./infrastructure/prisma/user-repository.js";
 import { BcryptPasswordHasher } from "./infrastructure/security/bcrypt-password-hasher.js";
 import { CryptoTokenGenerator } from "./infrastructure/security/crypto-token-generator.js";
@@ -26,6 +27,7 @@ export function buildContainer(): Container {
   const users = new PrismaUserRepository(prisma);
   const sessions = new PrismaSessionRepository(prisma);
   const animations = new PrismaAnimationRepository(prisma);
+  const subscriptions = new PrismaSubscriptionRepository(prisma);
   const storage = new LocalFileStorage(env.uploadsDir);
   const passwordHasher = new BcryptPasswordHasher(12);
   const tokens = new CryptoTokenGenerator();
@@ -42,6 +44,7 @@ export function buildContainer(): Container {
     users,
     profiles: users,
     sessions,
+    subscriptions,
     passwordHasher,
     tokens,
   });
@@ -49,6 +52,7 @@ export function buildContainer(): Container {
   const animationService = new AnimationService({
     animations,
     users,
+    subscriptions,
     storage,
   });
 

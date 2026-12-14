@@ -49,6 +49,10 @@ export interface PublicProfile extends PublicUser {
   followingCount: number;
 }
 
+export interface PublicProfileView extends PublicProfile {
+  isFollowing: boolean;
+}
+
 export interface Animation {
   id: string;
   title: string;
@@ -72,6 +76,7 @@ export interface AnimationWithStats extends Animation {
   author: PublicUser;
   likesCount: number;
   downloadsCount: number;
+  likedByMe: boolean;
 }
 
 export interface PublicAnimation extends Omit<Animation, 'createdAt' | 'updatedAt' | 'filePath' | 'authorId'> {
@@ -81,6 +86,7 @@ export interface PublicAnimation extends Omit<Animation, 'createdAt' | 'updatedA
   author: PublicUser;
   likesCount: number;
   downloadsCount: number;
+  likedByMe: boolean;
 }
 
 export function toPublicAnimation(animation: AnimationWithStats, fileUrl: string): PublicAnimation {
@@ -102,6 +108,7 @@ export function toPublicAnimation(animation: AnimationWithStats, fileUrl: string
     author: animation.author,
     likesCount: animation.likesCount,
     downloadsCount: animation.downloadsCount,
+    likedByMe: animation.likedByMe,
     fileUrl,
   };
 }

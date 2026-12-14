@@ -17,6 +17,7 @@ import type {
   AnimationRepository,
   FileStorage,
   ListAnimationsQuery,
+  SubscriptionRepository,
   UserRepository,
 } from "./ports.js";
 
@@ -42,6 +43,7 @@ export interface AnimationListQuery {
   category?: string;
   search?: string;
   author?: string;
+  viewerId?: string;
   limit: number;
   offset: number;
 }
@@ -58,9 +60,15 @@ export interface DownloadableAnimation {
   fileName: string;
 }
 
+export interface LikeResult {
+  liked: boolean;
+  likesCount: number;
+}
+
 interface AnimationServiceDeps {
   animations: AnimationRepository;
   users: UserRepository;
+  subscriptions: SubscriptionRepository;
   storage: FileStorage;
 }
 
@@ -117,6 +125,7 @@ export class AnimationService {
       category: query.category,
       search: query.search,
       authorId,
+      viewerId: query.viewerId,
       limit,
       offset,
     };
@@ -133,8 +142,41 @@ export class AnimationService {
     };
   }
 
-  async getById(id: string, options: { countView: boolean }): Promise<PublicAnimation> {
-    const animation = await this.deps.animations.findById(id);
+  async listFollowing(
+    subscriberId: string,
+    query: { category?: string; search?: string; limit: number; offset: number },
+  ): Promise<AnimationListResult> {
+    const limit = Math.min(Math.max(query.limit, 1), 48);
+    const offset = Math.max(query.offset, 0);
+
+    const creatorIds = await this.deps.subscriptions.findCreatorIds(subscriberId);
+    if (creatorIds.length === 0) {
+      return { items: [], total: 0, limit, offset };
+    }
+
+    const page = await this.deps.animations.list({
+      authorIds: creatorIds,
+      category: query.category,
+      search: query.search,
+      viewerId: subscriberId,
+      limit,
+      offset,
+    });
+
+    return {
+      items: page.items.map((item) => toPublicAnimation(item, this.fileUrl(item.filePath))),
+      total: page.total,
+      limit,
+      offset,
+    };
+  }
+
+  async getById(
+    id: string,
+    options: { countView: boolean },
+    viewerId?: string,
+  ): Promise<PublicAnimation> {
+    const animation = await this.deps.animations.findById(id, viewerId);
     if (!animation) throw new NotFoundError("Cette animation n'existe pas ou a été supprimée.");
 
     if (options.countView) {
@@ -143,6 +185,20 @@ export class AnimationService {
     }
 
     return toPublicAnimation(animation, this.fileUrl(animation.filePath));
+  }
+
+  async like(id: string, userId: string): Promise<LikeResult> {
+    await this.requireAnimation(id);
+    await this.deps.animations.like(id, userId);
+
+    return { liked: true, likesCount: await this.deps.animations.countLikes(id) };
+  }
+
+  async unlike(id: string, userId: string): Promise<LikeResult> {
+    await this.requireAnimation(id);
+    await this.deps.animations.unlike(id, userId);
+
+    return { liked: false, likesCount: await this.deps.animations.countLikes(id) };
   }
 
   async remove(id: string, actor: PublicUser): Promise<void> {
@@ -175,6 +231,12 @@ export class AnimationService {
       absolutePath: this.deps.storage.absolutePath(animation.filePath),
       fileName: animation.fileName,
     };
+  }
+
+  private async requireAnimation(id: string) {
+    const animation = await this.deps.animations.findById(id);
+    if (!animation) throw new NotFoundError("Cette animation n'existe pas ou a été supprimée.");
+    return animation;
   }
 
   private fileUrl(filePath: string): string {
