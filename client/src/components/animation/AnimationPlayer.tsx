@@ -1,12 +1,11 @@
-import { cn } from '../../lib/cn'
 import type { Animation } from '../../types'
 
 export function AnimationPlayer({ animation }: { animation: Animation }) {
   const isVideo = animation.mimeType.startsWith('video/')
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
-      <div className="aspect-video">
+    <div className="rounded-2xl border border-white/10 bg-ink-900 p-1.5">
+      <div className="aspect-video overflow-hidden rounded-xl bg-black">
         {isVideo ? (
           <video
             key={animation.id}
@@ -23,7 +22,7 @@ export function AnimationPlayer({ animation }: { animation: Animation }) {
           <img
             src={animation.fileUrl}
             alt={animation.title}
-            className={cn('size-full object-contain')}
+            className="size-full object-contain"
           />
         )}
       </div>

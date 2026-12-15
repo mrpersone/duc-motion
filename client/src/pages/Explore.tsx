@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Film, Search } from '../components/icons'
+import { Link } from 'react-router-dom'
+import { ArrowRight, Close, Film, Search } from '../components/icons'
 import { AnimationGrid, AnimationGridSkeleton } from '../components/animation/AnimationGrid'
+import { PageHeader } from '../components/PageHeader'
 import { buttonStyles } from '../lib/buttonStyles'
 import { EmptyState } from '../components/ui/EmptyState'
 import { usePageTitle } from '../lib/usePageTitle'
@@ -28,52 +30,92 @@ export default function Explore() {
 
   const hasFilters = category !== 'Tout' || search.length > 0
 
+  function resetFilters() {
+    setCategory('Tout')
+    setSearchInput('')
+    setSearch('')
+  }
+
   return (
-    <div className="mx-auto max-w-7xl px-5 py-12">
-      <div className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-acid-400">Catalogue</p>
-        <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-white">Explorer les animations</h1>
-        <p className="mt-3 text-sm leading-6 text-mist-400">
-          Parcourez les créations de la communauté, filtrez par catégorie et découvrez de nouveaux
-          univers animés.
-        </p>
-      </div>
+    <div className="mx-auto max-w-7xl px-5 py-12 lg:py-14">
+      <PageHeader
+        eyebrow="Catalogue"
+        title="Explorer les animations"
+        description="Parcourez les créations de la communauté, filtrez par catégorie et découvrez de nouveaux univers animés."
+      />
 
-      <div className="mt-8 flex flex-wrap items-center gap-2">
-        <div className="relative mr-1 flex-1 basis-64">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-mist-400" />
-          <input
-            type="search"
-            value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
-            placeholder="Rechercher une animation, un créateur…"
-            aria-label="Rechercher une animation"
-            className="w-full rounded-xl border border-white/10 bg-ink-900/70 py-2.5 pl-9 pr-3 text-sm text-white placeholder:text-mist-400/60 transition focus:border-acid-400/60 focus:outline-none focus:ring-2 focus:ring-acid-400/20"
-          />
-        </div>
-        {categories.map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => setCategory(item)}
-            aria-pressed={category === item}
-            className={cn(
-              'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition',
-              category === item
-                ? 'border-acid-400 bg-acid-400 text-ink-950'
-                : 'border-white/10 bg-white/5 text-mist-300 hover:border-white/25 hover:text-white',
-            )}
+      <div className="sticky top-16 z-30 -mx-1.5 mt-7 rounded-2xl border border-white/8 bg-ink-950/85 p-2.5 backdrop-blur-xl">
+        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-mist-400" />
+            <input
+              type="search"
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+              placeholder="Rechercher une animation, un créateur…"
+              aria-label="Rechercher une animation"
+              className="w-full rounded-full border border-white/10 bg-white/[0.03] py-2.5 pl-10 pr-10 text-sm text-bone-100 placeholder:text-mist-400/60 transition-[border-color,background-color,box-shadow] duration-200 hover:border-white/20 focus:border-ember-400/50 focus:bg-ink-900/70 focus:outline-none focus:ring-4 focus:ring-ember-400/10"
+            />
+            {searchInput ? (
+              <button
+                type="button"
+                onClick={() => setSearchInput('')}
+                aria-label="Effacer la recherche"
+                className="absolute right-2.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-mist-400 transition hover:bg-white/10 hover:text-bone-100"
+              >
+                <Close className="size-3.5" />
+              </button>
+            ) : null}
+          </div>
+
+          <div
+            className="flex flex-wrap items-center gap-1.5 lg:justify-end"
+            role="group"
+            aria-label="Filtrer par catégorie"
           >
-            {item}
-          </button>
-        ))}
+            {categories.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => setCategory(item)}
+                aria-pressed={category === item}
+                className={cn(
+                  'rounded-full px-3.5 py-2 text-xs font-semibold transition-[background-color,color,border-color] duration-200',
+                  category === item
+                    ? 'bg-ember-400 text-ink-950'
+                    : 'border border-white/8 bg-white/[0.03] text-mist-300 hover:border-white/20 hover:text-bone-100',
+                )}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
-      <p className="mt-4 text-xs text-mist-400" role="status" aria-live="polite">
-        {loading
-          ? 'Chargement du catalogue…'
-          : `${total} animation${total > 1 ? 's' : ''}${hasFilters ? ' correspondante' + (total > 1 ? 's' : '') : ''}`}
-      </p>
+      <div className="mt-5 flex items-center justify-between gap-4">
+        <p className="inline-flex items-center gap-2 text-xs text-mist-400" role="status" aria-live="polite">
+          <span
+            className={cn(
+              'size-1.5 rounded-full',
+              loading ? 'animate-pulse bg-mist-400' : 'bg-ember-400',
+            )}
+            aria-hidden="true"
+          />
+          {loading
+            ? 'Chargement du catalogue…'
+            : `${total} animation${total > 1 ? 's' : ''}${hasFilters ? ' correspondante' + (total > 1 ? 's' : '') : ''}`}
+        </p>
+        {hasFilters ? (
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="text-xs font-semibold text-mist-400 transition-colors hover:text-bone-100"
+          >
+            Réinitialiser
+          </button>
+        ) : null}
+      </div>
 
       {loading ? (
         <div className="mt-5">
@@ -85,7 +127,7 @@ export default function Explore() {
             <AnimationGrid animations={animations} />
           </div>
           {hasMore ? (
-            <div className="mt-8 flex justify-center">
+            <div className="mt-9 flex justify-center">
               <button
                 type="button"
                 onClick={loadMore}
@@ -110,21 +152,13 @@ export default function Explore() {
           }
           action={
             hasFilters ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setCategory('Tout')
-                  setSearchInput('')
-                  setSearch('')
-                }}
-                className={buttonStyles('secondary', 'md')}
-              >
+              <button type="button" onClick={resetFilters} className={buttonStyles('secondary', 'md')}>
                 Réinitialiser les filtres
               </button>
             ) : (
-              <a href="/upload" className={buttonStyles('primary', 'md')}>
+              <Link to="/upload" className={buttonStyles('primary', 'md')}>
                 Publier une animation <ArrowRight />
-              </a>
+              </Link>
             )
           }
         />

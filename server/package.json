@@ -12,6 +12,7 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
+    "assets:hero": "tsx prisma/generate-hero-gifs.ts",
     "db:studio": "prisma studio"
   },
   "dependencies": {

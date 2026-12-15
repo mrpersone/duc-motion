@@ -27,7 +27,7 @@ export function Select({ label, hint, error, options, id, className, ...props }:
         {...props}
       >
         {options.map((option) => (
-          <option key={option.value} value={option.value} className="bg-ink-900 text-white">
+          <option key={option.value} value={option.value} className="bg-ink-900 text-bone-100">
             {option.label}
           </option>
         ))}

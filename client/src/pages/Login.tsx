@@ -51,7 +51,7 @@ export default function Login() {
       footer={
         <>
           Pas encore de compte ?{' '}
-          <Link to="/register" className="font-semibold text-acid-400 hover:text-acid-500">
+          <Link to="/register" className="font-semibold text-ember-400 hover:text-ember-500">
             Créer un compte
           </Link>
         </>

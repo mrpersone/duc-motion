@@ -27,6 +27,17 @@ télécharger et s'abonner aux créateurs.
 | Fichiers | Upload local (`uploads/`), streaming avec support `Range` |
 | CI | GitHub Actions (build API + client) |
 
+## Design
+
+Interface sombre et chaude, sans dégradé décoratif : encre `#0B0A09`, ivoire `#F4EFE4`,
+un seul accent vermillon `#FF6A3D`. Titres en **Instrument Serif**, texte et interface en
+**Poppins**. Les blocs sont séparés par des filets d'un pixel plutôt que par des boîtes
+empilées, et la couleur vient des animations, pas des effets d'interface.
+
+Les GIF du héros et du jeu de démonstration sont générés localement
+(`server/prisma/gif-renderer.ts`) selon trois motifs — orbite, onde, treillis — recolorés
+avec la palette du site.
+
 ## Structure
 
 ```
@@ -90,6 +101,7 @@ toucher aux autres utilisateurs.
 | `npm test` | Lance les tests unitaires de l'API |
 | `npm run db:push` | Applique le schéma Prisma à la base SQLite |
 | `npm run db:seed` | Charge le jeu de données de démonstration |
+| `npm run assets:hero` | Régénère les trois boucles GIF du héros |
 | `npm run db:generate` | Régénère le client Prisma |
 | `npm run db:studio` | Ouvre Prisma Studio |
 

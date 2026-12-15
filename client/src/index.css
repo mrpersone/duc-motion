@@ -1,22 +1,38 @@
 @import 'tailwindcss';
 
+/*
+ * Design tokens — Duc Motion
+ * Direction : noir chaud, ivoire, un seul accent vermillon. Aucun dégradé
+ * décoratif : la couleur vient des animations, pas de l'interface.
+ * Typo : Instrument Serif pour les grands titres, Poppins pour le texte et l'UI.
+ * Rayons : panneaux 20px, médias 12px, champs 12px, boutons pill.
+ */
 @theme {
-  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+  --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
 
-  --color-ink-950: #07060b;
-  --color-ink-900: #0c0a14;
-  --color-ink-850: #100e1a;
-  --color-ink-800: #161320;
-  --color-ink-700: #201c2e;
-  --color-ink-600: #2c2740;
-  --color-mist-400: #8d88a3;
-  --color-mist-300: #b6b1c7;
-  --color-acid-400: #c8ff4d;
-  --color-acid-500: #b4f000;
-  --color-grape-500: #8b5cf6;
-  --color-grape-400: #a78bfa;
-  --color-punch-400: #f472b6;
+  --color-ink-950: #0b0a09;
+  --color-ink-900: #11100d;
+  --color-ink-850: #15130f;
+  --color-ink-800: #1a1713;
+  --color-ink-700: #241f19;
+  --color-ink-600: #332c23;
+
+  --color-bone-50: #fbf8f1;
+  --color-bone-100: #f4efe4;
+  --color-bone-200: #e6ded0;
+
+  --color-mist-200: #d9d1c2;
+  --color-mist-300: #c2b9a9;
+  --color-mist-400: #948b7c;
+
+  --color-ember-300: #ffa07a;
+  --color-ember-400: #ff6a3d;
+  --color-ember-500: #ed4e1e;
+
+  --ease-smooth: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
@@ -27,59 +43,84 @@
 
   body {
     @apply bg-ink-950 text-mist-300 font-sans antialiased;
-    background-image:
-      radial-gradient(60rem 40rem at 85% -10%, rgb(139 92 246 / 0.16), transparent 60%),
-      radial-gradient(50rem 35rem at 0% 0%, rgb(200 255 77 / 0.07), transparent 55%);
+    background-image: radial-gradient(72rem 36rem at 50% -24%, rgb(255 106 61 / 0.05), transparent 65%);
     background-repeat: no-repeat;
   }
 
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
   ::selection {
-    @apply bg-acid-400 text-ink-950;
+    @apply bg-ember-400 text-ink-950;
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-acid-400;
+    @apply outline-2 outline-offset-2 outline-ember-400;
   }
 }
 
-@utility text-gradient {
-  background-image: linear-gradient(100deg, #f5f3ff 10%, #a78bfa 45%, #c8ff4d 95%);
-  background-clip: text;
-  color: transparent;
+/* Grain discret : couche fixe, jamais sur un conteneur qui défile. */
+@utility grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
 }
 
-@utility glass {
-  background: rgb(22 19 32 / 0.72);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgb(255 255 255 / 0.08);
-}
-
-@keyframes float-slow {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-2deg);
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
-  50% {
-    transform: translateY(-12px) rotate(1deg);
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-@keyframes pulse-ring {
-  0% {
-    box-shadow: 0 0 0 0 rgb(200 255 77 / 0.35);
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
-  70% {
-    box-shadow: 0 0 0 16px rgb(200 255 77 / 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgb(200 255 77 / 0);
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-@utility animate-float {
-  animation: float-slow 7s ease-in-out infinite;
+@utility animate-rise {
+  animation: rise-in 0.45s var(--ease-smooth) both;
 }
 
-@utility animate-ring {
-  animation: pulse-ring 2.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+@utility animate-page {
+  animation: page-in 0.4s var(--ease-smooth) both;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

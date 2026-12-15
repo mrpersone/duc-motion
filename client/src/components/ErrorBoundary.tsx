@@ -30,11 +30,11 @@ export class ErrorBoundary extends Component<Props, State> {
 
     return (
       <div className="grid min-h-svh place-items-center px-5 py-16">
-        <div className="w-full max-w-lg rounded-3xl border border-white/10 bg-ink-850/70 p-8 text-center">
+        <div className="w-full max-w-lg rounded-2xl border border-white/10 bg-ink-900 p-8 text-center">
           <div className="flex justify-center">
             <Logo />
           </div>
-          <h1 className="mt-6 font-display text-2xl font-bold text-white">
+          <h1 className="mt-6 font-serif text-3xl font-normal tracking-[-0.01em] text-bone-100">
             Un petit accroc dans l’animation
           </h1>
           <p className="mt-3 text-sm leading-6 text-mist-400">

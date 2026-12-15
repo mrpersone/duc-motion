@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { AnimationGrid, AnimationGridSkeleton } from '../components/animation/AnimationGrid'
 import { Film, Spark } from '../components/icons'
+import { PageHeader } from '../components/PageHeader'
 import { EmptyState } from '../components/ui/EmptyState'
 import { buttonStyles } from '../lib/buttonStyles'
 import { usePageTitle } from '../lib/usePageTitle'
@@ -14,14 +15,17 @@ export default function Following() {
   )
 
   return (
-    <div className="mx-auto max-w-7xl px-5 py-12">
-      <div className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-acid-400">Mon fil</p>
-        <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-white">Abonnements</h1>
-        <p className="mt-3 text-sm leading-6 text-mist-400">
-          Les dernières animations des créateurs que vous suivez, du plus récent au plus ancien.
-        </p>
-      </div>
+    <div className="mx-auto max-w-7xl px-5 py-12 lg:py-14">
+      <PageHeader
+        eyebrow="Mon fil"
+        title="Abonnements"
+        description="Les dernières animations des créateurs que vous suivez, du plus récent au plus ancien."
+        action={
+          <Link to="/explore" className={buttonStyles('secondary', 'md')}>
+            Découvrir des créateurs
+          </Link>
+        }
+      />
 
       <div className="mt-8">
         {loading ? (
@@ -30,7 +34,7 @@ export default function Following() {
           <>
             <AnimationGrid animations={animations} />
             {hasMore ? (
-              <div className="mt-8 flex justify-center">
+              <div className="mt-9 flex justify-center">
                 <button
                   type="button"
                   onClick={loadMore}

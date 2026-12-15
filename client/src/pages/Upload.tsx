@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type For
 import { useNavigate } from 'react-router-dom'
 import { AnimationPlayer } from '../components/animation/AnimationPlayer'
 import { ArrowRight, Close, Film, UploadCloud } from '../components/icons'
+import { PageHeader } from '../components/PageHeader'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { Select } from '../components/ui/Select'
@@ -218,18 +219,22 @@ export default function Upload() {
   const duration = formatDuration(durationSec)
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-acid-400">Publication</p>
-      <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-white">Publier une animation</h1>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-mist-400">
-        Bonjour {user.displayName}. Ajoutez votre création, donnez-lui un titre et choisissez si elle
-        peut être téléchargée.
-      </p>
+    <div className="mx-auto max-w-6xl px-5 py-12 lg:py-14">
+      <PageHeader
+        eyebrow="Publication"
+        title="Publier une animation"
+        description={`Bonjour ${user.displayName}. Ajoutez votre création, donnez-lui un titre et choisissez si elle peut être téléchargée.`}
+      />
 
-      <form className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]" onSubmit={handleSubmit} noValidate>
-        <div className="space-y-6">
-          <section className="rounded-2xl border border-white/10 bg-ink-850/70 p-5 sm:p-6">
-            <h2 className="font-display text-lg font-semibold text-white">1. Votre fichier</h2>
+      <form className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]" onSubmit={handleSubmit} noValidate>
+        <div className="space-y-5">
+          <section className="rounded-2xl border border-white/10 bg-ink-900/50 p-5 sm:p-6">
+            <h2 className="flex items-center gap-3 font-serif text-xl font-normal tracking-[-0.01em] text-bone-100">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full border border-ember-400/30 bg-ember-400/10 text-xs font-semibold tabular-nums text-ember-300">
+                1
+              </span>
+              Votre fichier
+            </h2>
             <p className="mt-1 text-xs text-mist-400">
               MP4, WebM, GIF ou WebP animé · {formatBytes(MAX_FILE_BYTES)} maximum · {MAX_DURATION_SEC} s maximum
             </p>
@@ -251,16 +256,16 @@ export default function Upload() {
                 }}
                 onDragLeave={() => setDragging(false)}
                 onDrop={handleDrop}
-                className={`mt-4 rounded-2xl border border-dashed p-8 text-center transition ${
+                className={`mt-4 rounded-xl border border-dashed px-6 py-10 text-center transition-[border-color,background-color] duration-300 ${
                   dragging
-                    ? 'border-acid-400 bg-acid-400/5'
-                    : 'border-white/15 bg-ink-900/40 hover:border-white/30'
+                    ? 'border-ember-400/70 bg-ember-400/[0.06]'
+                    : 'border-white/14 bg-ink-950/40 hover:border-white/30 hover:bg-white/[0.02]'
                 }`}
               >
-                <span className="mx-auto grid size-12 place-items-center rounded-xl bg-white/5 text-acid-400 ring-1 ring-white/10">
-                  <UploadCloud />
+                <span className="mx-auto grid size-14 place-items-center rounded-2xl border border-white/10 bg-white/[0.04] text-ember-400">
+                  <UploadCloud className="size-6" />
                 </span>
-                <p className="mt-4 text-sm font-medium text-white">
+                <p className="mt-4 text-sm font-medium text-bone-100">
                   Glissez votre animation ici
                 </p>
                 <p className="mt-1 text-xs text-mist-400">ou sélectionnez un fichier sur votre ordinateur</p>
@@ -275,12 +280,12 @@ export default function Upload() {
               </div>
             ) : (
               <div className="mt-4 space-y-4">
-                <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-ink-900/60 p-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-acid-400/10 text-acid-400 ring-1 ring-acid-400/20">
+                <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-ink-950/50 p-3">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-ember-400/10 text-ember-400 ring-1 ring-ember-400/20">
                     <Film />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-white">{file.name}</p>
+                    <p className="truncate text-sm font-medium text-bone-100">{file.name}</p>
                     <p className="text-xs text-mist-400">
                       {formatBytes(file.size)}
                       {duration ? ` · ${duration}` : isVideoFile(file) ? '' : ' · image animée'}
@@ -291,7 +296,7 @@ export default function Upload() {
                     type="button"
                     onClick={resetFile}
                     aria-label="Retirer le fichier"
-                    className="grid size-8 place-items-center rounded-lg text-mist-400 transition hover:bg-white/5 hover:text-white"
+                    className="grid size-8 place-items-center rounded-lg text-mist-400 transition hover:bg-white/5 hover:text-bone-100"
                   >
                     <Close className="size-4" />
                   </button>
@@ -308,8 +313,13 @@ export default function Upload() {
             ) : null}
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-ink-850/70 p-5 sm:p-6">
-            <h2 className="font-display text-lg font-semibold text-white">2. Les informations</h2>
+          <section className="rounded-2xl border border-white/10 bg-ink-900/50 p-5 sm:p-6">
+            <h2 className="flex items-center gap-3 font-serif text-xl font-normal tracking-[-0.01em] text-bone-100">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full border border-ember-400/30 bg-ember-400/10 text-xs font-semibold tabular-nums text-ember-300">
+                2
+              </span>
+              Les informations
+            </h2>
 
             <div className="mt-4 space-y-4">
               <Input
@@ -319,7 +329,7 @@ export default function Upload() {
                 onChange={(event) => setTitle(event.target.value)}
                 maxLength={80}
                 required
-                placeholder="ex. Neon Loop"
+                placeholder="ex. Boucle vive"
                 error={fields.title}
                 hint={`${title.length}/80 caractères.`}
               />
@@ -351,7 +361,7 @@ export default function Upload() {
                   value={tags}
                   onChange={(event) => setTags(event.target.value)}
                   maxLength={200}
-                  placeholder="loop, neon, blender"
+                  placeholder="boucle, minimal, blender"
                   hint="Séparez les tags par des virgules (8 maximum)."
                   error={fields.tags}
                 />
@@ -359,17 +369,22 @@ export default function Upload() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-ink-850/70 p-5 sm:p-6">
-            <h2 className="font-display text-lg font-semibold text-white">3. Téléchargement</h2>
-            <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-ink-900/50 p-4">
+          <section className="rounded-2xl border border-white/10 bg-ink-900/50 p-5 sm:p-6">
+            <h2 className="flex items-center gap-3 font-serif text-xl font-normal tracking-[-0.01em] text-bone-100">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full border border-ember-400/30 bg-ember-400/10 text-xs font-semibold tabular-nums text-ember-300">
+                3
+              </span>
+              Téléchargement
+            </h2>
+            <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-ink-950/40 p-4 transition-colors hover:border-white/20">
               <input
                 type="checkbox"
                 checked={downloadsEnabled}
                 onChange={(event) => setDownloadsEnabled(event.target.checked)}
-                className="mt-0.5 size-4 shrink-0 accent-acid-400"
+                className="mt-0.5 size-4 shrink-0 accent-ember-400"
               />
               <span>
-                <span className="block text-sm font-medium text-white">Autoriser le téléchargement</span>
+                <span className="block text-sm font-medium text-bone-100">Autoriser le téléchargement</span>
                 <span className="mt-1 block text-xs leading-5 text-mist-400">
                   Activé par défaut. Si vous le désactivez, l’API refusera toute demande de
                   téléchargement de cette animation.
@@ -386,8 +401,8 @@ export default function Upload() {
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-2xl border border-white/10 bg-ink-850/70 p-5">
-            <h2 className="font-display text-sm font-semibold text-white">Aperçu de la miniature</h2>
+          <div className="rounded-2xl border border-white/10 bg-ink-900/50 p-5">
+            <h2 className="font-serif text-lg font-normal tracking-[-0.01em] text-bone-100">Aperçu de la miniature</h2>
             <div className="mt-3 aspect-video overflow-hidden rounded-xl border border-white/10 bg-ink-900">
               {thumbnailUrl ? (
                 <img src={thumbnailUrl} alt="Miniature extraite de la vidéo" className="size-full object-cover" />
@@ -428,7 +443,7 @@ export default function Upload() {
               <div className="mt-4">
                 <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
                   <div
-                    className="h-full rounded-full bg-acid-400 transition-[width] duration-200"
+                    className="h-full rounded-full bg-ember-400 transition-[width] duration-200"
                     style={{ width: `${Math.round(progress * 100)}%` }}
                   />
                 </div>
@@ -444,12 +459,12 @@ export default function Upload() {
             </Button>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-ink-850/70 p-5">
-            <h2 className="font-display text-sm font-semibold text-white">Règles d'envoi</h2>
+          <div className="rounded-2xl border border-white/10 bg-ink-900/50 p-5">
+            <h2 className="font-serif text-lg font-normal tracking-[-0.01em] text-bone-100">Règles d'envoi</h2>
             <ul className="mt-3 space-y-2.5">
               {rules.map((rule) => (
                 <li key={rule} className="flex gap-2.5 text-xs leading-5 text-mist-400">
-                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-acid-400" aria-hidden="true" />
+                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-ember-400" aria-hidden="true" />
                   {rule}
                 </li>
               ))}

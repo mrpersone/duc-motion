@@ -1,11 +1,15 @@
 import { cn } from '../../lib/cn'
 
+/*
+ * Avatars générés : dégradés sourds et terreux, jamais de néon. Le nom
+ * détermine la teinte, donc l'avatar reste stable d'une page à l'autre.
+ */
 const palettes = [
-  'from-grape-400 to-punch-400',
-  'from-acid-400 to-emerald-400',
-  'from-sky-400 to-grape-400',
-  'from-orange-400 to-rose-400',
-  'from-cyan-400 to-blue-500',
+  'from-[#ff8a5c] to-[#c2411c]',
+  'from-[#d8c79a] to-[#8a7746]',
+  'from-[#a9bcc4] to-[#4e6670]',
+  'from-[#d9a7b0] to-[#93525f]',
+  'from-[#b0bfa1] to-[#5f7253]',
 ]
 
 type AvatarProps = {
@@ -50,7 +54,7 @@ export function Avatar({ name, src, size = 'md', className }: AvatarProps) {
     <span
       aria-hidden="true"
       className={cn(
-        'grid shrink-0 place-items-center rounded-full bg-gradient-to-br font-semibold text-ink-950 ring-1 ring-white/15',
+        'grid shrink-0 place-items-center rounded-full bg-gradient-to-br font-medium text-ink-950 ring-1 ring-white/10',
         paletteFor(name),
         sizes[size],
         className,

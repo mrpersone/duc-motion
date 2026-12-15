@@ -9,7 +9,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   if (loading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center" role="status" aria-live="polite">
-        <span className="size-8 animate-spin rounded-full border-2 border-white/15 border-t-acid-400" />
+        <span className="size-8 animate-spin rounded-full border-2 border-white/15 border-t-ember-400" />
         <span className="sr-only">Chargement…</span>
       </div>
     )

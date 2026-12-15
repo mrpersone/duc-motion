@@ -4,20 +4,21 @@ export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'dan
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50'
+  'inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-[-0.01em] transition-[background-color,color,border-color,transform] duration-200 ease-smooth outline-none focus-visible:ring-2 focus-visible:ring-ember-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 active:scale-[0.985] disabled:pointer-events-none disabled:opacity-50'
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-acid-400 text-ink-950 hover:bg-acid-500',
-  secondary: 'border border-white/12 bg-white/5 text-white hover:border-white/25 hover:bg-white/10',
-  outline: 'border border-acid-400/40 text-acid-400 hover:bg-acid-400/10',
-  ghost: 'text-mist-300 hover:bg-white/5 hover:text-white',
-  danger: 'bg-rose-500 text-white hover:bg-rose-600',
+  primary: 'bg-bone-100 text-ink-950 hover:bg-bone-50',
+  secondary:
+    'border border-white/15 bg-transparent text-bone-100 hover:border-white/35 hover:bg-white/[0.04]',
+  outline: 'border border-ember-400/60 text-ember-300 hover:border-ember-400 hover:bg-ember-400/10',
+  ghost: 'text-mist-300 hover:bg-white/[0.05] hover:text-bone-100',
+  danger: 'border border-rose-500/40 text-rose-300 hover:border-rose-500/70 hover:bg-rose-500/10',
 }
 
 const sizes: Record<ButtonSize, string> = {
-  sm: 'px-3 py-1.5 text-xs',
-  md: 'px-4 py-2.5 text-sm',
-  lg: 'px-5 py-3 text-sm',
+  sm: 'px-3.5 py-2 text-xs',
+  md: 'px-5 py-2.5 text-sm',
+  lg: 'px-6 py-3 text-sm',
 }
 
 export function buttonStyles(variant: ButtonVariant = 'primary', size: ButtonSize = 'md', className?: string) {

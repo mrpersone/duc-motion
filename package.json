@@ -18,6 +18,7 @@
     "db:generate": "npm run db:generate --workspace server",
     "db:push": "npm run db:push --workspace server",
     "db:seed": "npm run db:seed --workspace server",
+    "assets:hero": "npm run assets:hero --workspace server",
     "db:studio": "npm run db:studio --workspace server"
   },
   "devDependencies": {
