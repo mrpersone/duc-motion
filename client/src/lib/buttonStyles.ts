@@ -7,7 +7,8 @@ const base =
   'inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-[-0.01em] transition-[background-color,color,border-color,transform] duration-200 ease-smooth outline-none focus-visible:ring-2 focus-visible:ring-ember-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 active:scale-[0.985] disabled:pointer-events-none disabled:opacity-50'
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-bone-100 text-ink-950 hover:bg-bone-50',
+  primary:
+    'bg-bone-100 text-ink-950 hover:bg-bone-50 disabled:bg-bone-100/15 disabled:text-mist-400',
   secondary:
     'border border-white/15 bg-transparent text-bone-100 hover:border-white/35 hover:bg-white/[0.04]',
   outline: 'border border-ember-400/60 text-ember-300 hover:border-ember-400 hover:bg-ember-400/10',
